@@ -536,7 +536,7 @@
 
           <div class="mt-4 pt-3 border-t border-slate-800/80 text-[11px] text-slate-400 font-tactical flex items-center justify-between">
             <span>Kho đạn:</span>
-            <span class="text-emerald-300 font-bold">Nổ • Nảy • EMP • Chùm • Nhiễu Từ • Lửa • Sét</span>
+            <span class="text-emerald-300 font-bold">Nổ • Nảy • EMP • Chùm • Nhiễu Từ • Lửa • Sét • Lazer</span>
           </div>
         </div>
 
@@ -1180,7 +1180,7 @@
         moveSpeedMult: 1.0,
         turnRateMult: 1.0,
         dashCdMult: 1.0,
-        reloadSpeedMult: 0.85, // Debuff: Giảm 15% tốc độ nạp đạn
+        reloadSpeedMult: 0.85,
         bounces: 0,
         piercing: false,
         explosiveRadius: 0,
@@ -1189,6 +1189,25 @@
         maxChains: 2,
         dropCount: 3,
         desc: 'Buff: Giật lan 2 địch + Làm chậm 2s | Debuff: -15% tốc nạp & ngắt 1.75s sau 3 phát'
+      },
+      LASER: {
+        id: 'LASER',
+        name: 'ĐẠN LAZER (BEAM)',
+        short: 'Đạn Lazer',
+        color: '#ef4444',
+        speed: 0,              // Bắn tia tức thời (Hitscan)
+        damage: 2.0,           // Mốc 1s = x1 đạn thường (2.0 DMG)
+        fireRateMult: 0.75,    // Debuff: Giảm 25% tốc độ bắn
+        moveSpeedMult: 1.0,
+        turnRateMult: 1.0,
+        dashCdMult: 1.0,
+        reloadSpeedMult: 1.0,
+        bounces: 0,
+        piercing: true,
+        explosiveRadius: 0,
+        jammerDuration: 0,
+        dropCount: 3,
+        desc: 'Tia đỏ xuyên mọi vật thể, tụ lực 1-5s (x1→x2 DMG & cỡ) | Debuff: -25% tốc bắn, 30% quá nhiệt 2s'
       }
     };
 
@@ -1199,7 +1218,7 @@
       return slots[player.ammoSlotIdx] || AMMO_CATALOG.NORMAL;
     }
 
-    const SPECIAL_AMMO_KEYS = ['EXPLOSIVE', 'JAMMER', 'RICOCHET', 'EMP', 'SCATTER', 'INCENDIARY', 'LIGHTNING'];
+    const SPECIAL_AMMO_KEYS = ['EXPLOSIVE', 'JAMMER', 'RICOCHET', 'EMP', 'SCATTER', 'INCENDIARY', 'LIGHTNING', 'LASER'];
     const SKILL_KEYS = ['SMOKE', 'CIWS', 'CLONE'];
 
     const playerLoadout = {
@@ -1872,6 +1891,9 @@
       shoot(ammoId) {
         if (ammoId === 'EMP' || ammoId === 'JAMMER') {
           this.playTone(950, 180, 0.22, 'sawtooth', 0.25);
+        } else if (ammoId === 'LASER') {
+          this.playTone(1800, 220, 0.32, 'sawtooth', 0.34);
+          this.playTone(920, 140, 0.28, 'sine', 0.25);
         } else if (ammoId === 'LIGHTNING') {
           this.playTone(1450, 260, 0.18, 'sawtooth', 0.26);
           this.playNoise(0.14, 2600, 0.24);
@@ -2315,6 +2337,7 @@
     let ciwsTracers = [];
     let fireZones = [];      // Vùng lửa cháy diện rộng của Đạn Lửa
     let lightningArcs = [];  // Hiệu ứng tia sét giật chuỗi của Đạn Sét
+    let laserBeams = [];     // Hiệu ứng tia lazer đỏ xuyên vật thể
     let enemyWrecks = []; // Lưu trữ xác xe tăng địch tồn tại 2 giây
     let debrisParticles = []; // Lưu trữ các mảnh văng kim loại khi phá hủy xác xe
     let floatingTexts = []; // Chữ nổi CRIT! / PARRY! trên bản đồ
@@ -2511,6 +2534,7 @@
       ciwsTracers = [];
       fireZones = [];
       lightningArcs = [];
+      laserBeams = [];
       enemyWrecks = [];
       debrisParticles = [];
       clones = [];
@@ -2617,6 +2641,9 @@
         fireCooldown: 0,
         lightningBurstCount: 0,    // Đếm số viên đạn sét đã bắn liên tục
         lightningLockoutTimer: 0,  // Thời gian ngắt nghỉ 1.75s khi bắn đủ 3 viên
+        laserCharging: false,      // Đang nhấn giữ sạc Lazer
+        laserChargeTime: 0,        // Thời gian đã sạc (0s -> 5s tương ứng 0% -> 100%)
+        laserOverheatTimer: 0,     // Thời gian quá nhiệt 2s (khóa bắn & khóa đổi súng)
         specialSkill: playerLoadout.specialSkill,
         specialCooldown: 0,
         hasCiws: playerLoadout.specialSkill === 'CIWS',
@@ -3174,14 +3201,154 @@
       triggerRumble(90, 0.28, 0.15, 2);
       showToast('ĐANG NẠP ĐẠN...');
     }
+    
+        // Tính hệ số sát thương & kích thước theo thời gian nhấn giữ (0s -> 5s)
+    function getLaserChargeStats(chargeTime) {
+      const clamped = clamp(chargeTime, 0, 5.0);
+      const pct = Math.round((clamped / 5.0) * 100);
+      // Bảng mốc 1s->x1, 2s->x1.25, 3s->x1.5, 4s->x1.75, 5s->x2 (mỗi 1s tăng 0.25)
+      const bonusSteps = Math.max(0, clamped - 1.0);
+      const mult = Number((1.0 + bonusSteps * 0.25).toFixed(2));
+      return { mult, pct };
+    }
+
+    function releaseLaserBeam() {
+      if (!player || !player.laserCharging) return;
+      const chargeTime = player.laserChargeTime;
+      player.laserCharging = false;
+      player.laserChargeTime = 0;
+
+      if (player.fireCooldown > 0 || player.laserOverheatTimer > 0) return;
+
+      const isOverdrive = player.overdriveTimer > 0;
+      const slotIdx = player.ammoSlotIdx;
+      const activeSlots = getActiveAmmoSlots();
+      const spec = activeSlots[slotIdx];
+
+      if (!spec || spec.id !== 'LASER') return;
+      if (slotIdx > 0 && player.specialAmmo[slotIdx] <= 0) {
+        player.ammoSlotIdx = 0;
+        updateHUD();
+        return;
+      }
+
+      if (!isOverdrive) {
+        if (player.reloading) return;
+        if (player.ammo <= 0) {
+          triggerReload();
+          return;
+        }
+        player.ammo--;
+      }
+
+      if (slotIdx > 0) {
+        player.specialAmmo[slotIdx] = Math.max(0, player.specialAmmo[slotIdx] - 1);
+      }
+
+      // Lộ vị trí khi bắn
+      if (player.inStealth) {
+        showToast('⚠️ BẮN LAZER LÀM LỘ VỊ TRÍ (2.5s)!', 1200);
+      }
+      player.stealthBrokenTimer = 2.5;
+      player.inStealth = false;
+
+      // Tính sát thương & kích thước theo thời gian giữ (1s->x1 ... 5s->x2)
+      const { mult, pct } = getLaserChargeStats(chargeTime);
+      const baseDmg = isOverdrive ? spec.damage + 1 : spec.damage;
+      const finalDamage = Number((baseDmg * mult).toFixed(2));
+      const beamWidth = 7 * mult; // Kích thước đường đạn tỉ lệ thuận x1 -> x2
+
+      const muzzleDist = 36;
+      const x1 = player.x + Math.cos(player.turretAngle) * muzzleDist;
+      const y1 = player.y + Math.sin(player.turretAngle) * muzzleDist;
+      const maxRange = 2200; // Xuyên suốt toàn bản đồ
+      const dx = Math.cos(player.turretAngle);
+      const dy = Math.sin(player.turretAngle);
+      const x2 = x1 + dx * maxRange;
+      const y2 = y1 + dy * maxRange;
+
+      // Lưu tia lazer đỏ để vẽ hiệu ứng
+      laserBeams.push({
+        x1, y1, x2, y2,
+        width: beamWidth,
+        mult,
+        life: 0.34,
+        maxLife: 0.34
+      });
+
+      // Xuyên & phá hủy xác xe tăng trên đường đạn
+      for (let wi = enemyWrecks.length - 1; wi >= 0; wi--) {
+        const w = enemyWrecks[wi];
+        const proj = (w.x - x1) * dx + (w.y - y1) * dy;
+        if (proj >= 0 && proj <= maxRange) {
+          const perpDist = Math.abs((w.x - x1) * dy - (w.y - y1) * dx);
+          if (perpDist <= w.radius + beamWidth * 0.5) {
+            shatterEnemyWreck(wi);
+          }
+        }
+      }
+
+      // Xuyên mọi vật thể (đá, cây) và gây sát thương cho TẤT CẢ địch trên đường thẳng
+      for (let ei = enemies.length - 1; ei >= 0; ei--) {
+        const e = enemies[ei];
+        const proj = (e.x - x1) * dx + (e.y - y1) * dy;
+        if (proj >= -e.radius && proj <= maxRange) {
+          const perpDist = Math.abs((e.x - x1) * dy - (e.y - y1) * dx);
+          if (perpDist <= e.radius + beamWidth * 0.5) {
+            e.hp -= finalDamage;
+            spawnExplosion(e.x, e.y, '#ef4444', Math.round(12 * mult));
+            spawnFloatingText(e.x, e.y - e.radius - 14, `⚡ -${finalDamage} (${pct}%)`, '#f87171');
+            if (e.hp <= 0) {
+              handleEnemyDestroyed(ei);
+            }
+          }
+        }
+      }
+
+      player.recoilOffset = 6 * mult;
+      const baseFireDelay = isOverdrive ? 0.18 : 0.38;
+      // Debuff 1: Giảm 25% tốc độ bắn (fireRateMult = 0.75)
+      player.fireCooldown = baseFireDelay / (spec.fireRateMult || 0.75);
+      sfx.shoot('LASER');
+      triggerRumble(160, 0.55, 0.85, 3);
+      addScreenShake(4 * mult, 0.18);
+
+      // Debuff 2: 30% tỉ lệ quá nhiệt -> không thể đổi súng cũng như bắn trong 2s
+      if (Math.random() < 0.30) {
+        player.laserOverheatTimer = 2.0;
+        sfx.uiTick();
+        triggerRumble(260, 0.8, 0.9, 4);
+        showToast('🔥 QUÁ NHIỆT LAZER! KHÓA SÚNG & ĐỔI ĐẠN 2.0s!', 2000);
+      }
+
+      if (slotIdx > 0 && player.specialAmmo[slotIdx] <= 0 && player.laserOverheatTimer <= 0) {
+        player.ammoSlotIdx = 0;
+        showToast(`HẾT ${spec.short.toUpperCase()}! TỰ ĐỘNG VỀ [1] ĐẠN THƯỜNG`);
+        updateHUD();
+      }
+
+      if (!isOverdrive && player.ammo === 0) {
+        triggerReload();
+      }
+    }
 
     function firePlayerWeapon() {
-      if (!player || player.fireCooldown > 0) return;
+      if (!player || player.fireCooldown > 0 || player.laserOverheatTimer > 0) return;
 
       const isOverdrive = player.overdriveTimer > 0;
       const slotIdx = player.ammoSlotIdx;
       const activeSlots = getActiveAmmoSlots();
       const previewSpec = activeSlots[slotIdx];
+
+      // Cơ chế nhấn giữ sạc 0% -> 100% (5s) cho Đạn Lazer
+      if (previewSpec && previewSpec.id === 'LASER') {
+        if (!isOverdrive && (player.reloading || player.ammo <= 0)) {
+          if (!player.reloading && player.ammo <= 0) triggerReload();
+          return;
+        }
+        player.laserCharging = true;
+        return;
+      }
 
       // Debuff Đạn Sét: Đang trong thời gian ngắt nghỉ 1.75s sau khi bắn 3 viên liên tiếp
       if (previewSpec && previewSpec.id === 'LIGHTNING' && player.lightningLockoutTimer > 0) {
@@ -3403,6 +3570,13 @@
     // --- 3-SLOT AMMO SELECTION ---
     function selectAmmoSlot(slotIdx) {
       if (!player || slotIdx < 0 || slotIdx > 2) return;
+      if (player.laserOverheatTimer > 0) {
+        sfx.uiTick();
+        showToast(`🔥 SÚNG ĐANG QUÁ NHIỆT (${player.laserOverheatTimer.toFixed(1)}s)! KHÔNG THỂ ĐỔI ĐẠN`, 1000);
+        return;
+      }
+      player.laserCharging = false;
+      player.laserChargeTime = 0;
       const activeSlots = getActiveAmmoSlots();
       if (slotIdx > 0 && player.specialAmmo[slotIdx] <= 0) {
         const spec = activeSlots[slotIdx];
@@ -3419,6 +3593,13 @@
 
     function cycleAmmoSlot(dir) {
       if (!player) return;
+      if (player.laserOverheatTimer > 0) {
+        sfx.uiTick();
+        showToast(`🔥 SÚNG ĐANG QUÁ NHIỆT (${player.laserOverheatTimer.toFixed(1)}s)! KHÔNG THỂ ĐỔI ĐẠN`, 1000);
+        return;
+      }
+      player.laserCharging = false;
+      player.laserChargeTime = 0;
       for (let step = 1; step <= 3; step++) {
         const candidate = (player.ammoSlotIdx + dir * step + 3) % 3;
         if (candidate === 0 || player.specialAmmo[candidate] > 0) {
@@ -3575,7 +3756,11 @@
           if (justPressed(cb.dashLeft)) triggerDash(-1);
           if (justPressed(cb.dashRight)) triggerDash(1);
           if (justPressed(cb.specialSkill)) triggerSpecialSkill();
-          if (isHeld(cb.fire)) firePlayerWeapon();
+          if (isHeld(cb.fire)) {
+            firePlayerWeapon();
+          } else if (player.laserCharging) {
+            releaseLaserBeam();
+          }
           if (justPressed(cb.lockTarget)) toggleLockTarget();
           if (isPracticeMode && isPlayerInArmory) {
             if (justPressed(12)) moveUIFocusVertical(-1);
@@ -3600,8 +3785,11 @@
         if (keys['KeyD'] || keys['ArrowRight']) steerX += 1;
 
         const fireBind = customBindings.KBM.fire;
-        if ((fireBind.startsWith('Mouse') && mouse.down) || (!fireBind.startsWith('Mouse') && keys[fireBind])) {
+        const kbmFireHeld = (fireBind.startsWith('Mouse') && mouse.down) || (!fireBind.startsWith('Mouse') && keys[fireBind]);
+        if (kbmFireHeld) {
           firePlayerWeapon();
+        } else if (player.laserCharging) {
+          releaseLaserBeam();
         }
         if (!lockedTarget) {
           const worldMouseX = (mouse.x - canvas.width / 2) / camera.zoom + camera.x;
@@ -3852,6 +4040,16 @@
 
       player.fireCooldown = Math.max(0, player.fireCooldown - dt);
       player.lightningLockoutTimer = Math.max(0, (player.lightningLockoutTimer || 0) - dt);
+      player.laserOverheatTimer = Math.max(0, (player.laserOverheatTimer || 0) - dt);
+
+      if (player.laserCharging) {
+        if (player.laserOverheatTimer > 0 || getCurrentPlayerAmmoSpec().id !== 'LASER') {
+          player.laserCharging = false;
+          player.laserChargeTime = 0;
+        } else {
+          player.laserChargeTime = Math.min(5.0, player.laserChargeTime + dt);
+        }
+      }
       player.specialCooldown = Math.max(0, player.specialCooldown - dt);
       player.dashCooldown = Math.max(0, player.dashCooldown - dt);
       player.forwardDashCooldown = Math.max(0, player.forwardDashCooldown - dt);
@@ -4082,6 +4280,12 @@
       for (let i = lightningArcs.length - 1; i >= 0; i--) {
         lightningArcs[i].life -= dt;
         if (lightningArcs[i].life <= 0) lightningArcs.splice(i, 1);
+      }
+
+      // Cập nhật hiệu ứng Tia Lazer đỏ
+      for (let i = laserBeams.length - 1; i >= 0; i--) {
+        laserBeams[i].life -= dt;
+        if (laserBeams[i].life <= 0) laserBeams.splice(i, 1);
       }
 
       // Cập nhật Vùng Lửa Cháy (3.5s) & đốt kẻ địch đi qua
@@ -4920,6 +5124,27 @@
         ctx.beginPath();
         ctx.arc(41 - recoil, 0, 4, 0, Math.PI * 2);
         ctx.fill();
+      } else if (isPlayer && currentAmmoId === 'LASER') {
+        // 8. ĐẠN LAZER (BEAM): Nòng quang học đôi với lõi pha lê đỏ phát sáng
+        ctx.beginPath();
+        ctx.roundRect(8 - recoil, -6.5, 34, 4, 1.5);
+        ctx.roundRect(8 - recoil, 2.5, 34, 4, 1.5);
+        ctx.fill();
+        ctx.stroke();
+
+        // Lõi tụ năng lượng màu đỏ ở giữa khe nòng
+        const chargeRatio = tank.laserCharging ? clamp(tank.laserChargeTime / 5.0, 0.2, 1) : 0.45;
+        ctx.fillStyle = '#ef4444';
+        ctx.shadowColor = '#ef4444';
+        ctx.shadowBlur = 10 * chargeRatio;
+        ctx.fillRect(12 - recoil, -2, 28, 4);
+        ctx.shadowBlur = 0;
+
+        // Thấu kính hội tụ ở đầu nòng
+        ctx.fillStyle = '#fca5a5';
+        ctx.beginPath();
+        ctx.arc(43 - recoil, 0, 4.5, 0, Math.PI * 2);
+        ctx.fill();
 
       } else {
         // ĐẠN THƯỜNG (NORMAL) & XE ĐỊCH: Nòng tiêu chuẩn
@@ -5502,6 +5727,65 @@
         ctx.stroke();
         ctx.restore();
       }
+      
+      // Vẽ tia Lazer đỏ xuyên mọi vật thể
+      for (const beam of laserBeams) {
+        const alpha = beam.life / beam.maxLife;
+        ctx.save();
+        ctx.lineCap = 'round';
+
+        // Quầng sáng đỏ ngoài
+        ctx.strokeStyle = `rgba(239, 68, 68, ${alpha * 0.65})`;
+        ctx.lineWidth = beam.width * 2.2 * alpha;
+        ctx.shadowColor = '#ef4444';
+        ctx.shadowBlur = 22;
+        ctx.beginPath();
+        ctx.moveTo(beam.x1, beam.y1);
+        ctx.lineTo(beam.x2, beam.y2);
+        ctx.stroke();
+
+        // Lõi tia sáng trắng-hồng bên trong
+        ctx.strokeStyle = `rgba(254, 202, 202, ${alpha})`;
+        ctx.lineWidth = Math.max(2, beam.width * 0.65 * alpha);
+        ctx.beginPath();
+        ctx.moveTo(beam.x1, beam.y1);
+        ctx.lineTo(beam.x2, beam.y2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Vẽ thanh tụ lực 0% -> 100% và quả cầu năng lượng đầu nòng khi đang nhấn giữ
+      if (player && player.laserCharging) {
+        const { mult, pct } = getLaserChargeStats(player.laserChargeTime);
+        const muzzleX = player.x + Math.cos(player.turretAngle) * 44;
+        const muzzleY = player.y + Math.sin(player.turretAngle) * 44;
+
+        ctx.save();
+        // Quả cầu tụ năng lượng đầu nòng to dần theo mức sạc
+        ctx.fillStyle = '#ef4444';
+        ctx.shadowColor = '#ef4444';
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.arc(muzzleX, muzzleY, 3 + (pct / 100) * 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Thanh tiến trình 0% - 100% dưới thân xe
+        const barW = 56;
+        const barH = 6;
+        const bx = player.x - barW / 2;
+        const by = player.y + player.radius + 14;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fillRect(bx, by, barW, barH);
+        ctx.fillStyle = pct >= 100 ? '#facc15' : '#ef4444';
+        ctx.fillRect(bx, by, barW * (pct / 100), barH);
+
+        ctx.font = '800 11px "Chakra Petch", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = pct >= 100 ? '#fde047' : '#fca5a5';
+        ctx.fillText(`⚡ ${pct}% (x${mult})`, player.x, by + 17);
+        ctx.restore();
+      }
 
       for (const t of trees) {
         const playerUnder = player && dist(player.x, player.y, t.x, t.y) < t.r + 18;
@@ -5900,7 +6184,12 @@
       const activeSlots = getActiveAmmoSlots();
       const spec = activeSlots[player.ammoSlotIdx];
 
-      if (spec.id === 'LIGHTNING' && player.lightningLockoutTimer > 0) {
+      if (spec.id === 'LASER' && player.laserOverheatTimer > 0) {
+        document.getElementById('ammoCountText').textContent = `QUÁ NHIỆT ${player.laserOverheatTimer.toFixed(1)}s`;
+      } else if (spec.id === 'LASER' && player.laserCharging) {
+        const { pct } = getLaserChargeStats(player.laserChargeTime);
+        document.getElementById('ammoCountText').textContent = `SẠC ${pct}%`;
+      } else if (spec.id === 'LIGHTNING' && player.lightningLockoutTimer > 0) {
         document.getElementById('ammoCountText').textContent = `NGHỈ ${player.lightningLockoutTimer.toFixed(1)}s`;
       } else {
         document.getElementById('ammoCountText').textContent = player.reloading
@@ -5935,11 +6224,14 @@
       } else {
         reloadWrap.classList.add('hidden');
       }
-
       for (let i = 0; i < 3; i++) {
         const badge = document.getElementById(`badgeAmmo${i}`);
         const hasAmmo = i === 0 || player.specialAmmo[i] > 0;
-        if (i === player.ammoSlotIdx) {
+        if (player.laserOverheatTimer > 0) {
+          badge.className = i === player.ammoSlotIdx
+            ? 'px-2 py-1.5 rounded-lg bg-rose-500/25 border border-rose-500 text-rose-300 font-bold animate-pulse'
+            : 'px-2 py-1.5 rounded-lg bg-slate-900/70 border border-rose-900/50 text-slate-500 opacity-40';
+        } else if (i === player.ammoSlotIdx) {
           badge.className = 'px-2 py-1.5 rounded-lg bg-emerald-500/25 border border-emerald-400 text-emerald-300 font-bold';
         } else if (hasAmmo) {
           badge.className = 'px-2 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-200';
