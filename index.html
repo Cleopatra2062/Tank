@@ -153,7 +153,8 @@
   <!-- ========================================================= -->
   <!-- AUTHENTICATION OVERLAY (LOGIN & REGISTER)                 -->
   <!-- ========================================================= -->
-  <div id="authOverlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+  <<!-- Ẩn mặc định màn hình đăng nhập -->
+<div id="authOverlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
     <div class="glass-panel max-w-md w-full rounded-3xl p-6 sm:p-8 shadow-2xl border border-emerald-500/30 relative overflow-hidden">
       <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-500 via-lime-400 to-emerald-600"></div>
 
@@ -417,7 +418,7 @@
   <!-- ========================================================= -->
   <!-- MAIN MENU OVERLAY                                         -->
   <!-- ========================================================= -->
-  <div id="mainMenuOverlay" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
+<div id="mainMenuOverlay" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
     <div class="glass-panel max-w-xl w-full rounded-3xl p-6 sm:p-8 text-center shadow-2xl border border-emerald-500/30 relative overflow-hidden">
       <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-500 via-lime-400 to-emerald-600"></div>
 
@@ -536,7 +537,7 @@
 
           <div class="mt-4 pt-3 border-t border-slate-800/80 text-[11px] text-slate-400 font-tactical flex items-center justify-between">
             <span>Kho đạn:</span>
-            <span class="text-emerald-300 font-bold">Nổ • Nảy • EMP • Chùm • Nhiễu Từ • Lửa • Sét • Lazer</span>
+            <span class="text-emerald-300 font-bold">Nổ • Nảy • EMP • Chùm • Nhiễu Từ • Lửa • Sét • Lazer • Đuổi</span>
           </div>
         </div>
 
@@ -595,13 +596,25 @@
 
             <!-- SKILL OPTION 3: DECOY CLONE -->
             <div id="skillOptionClone" data-nav="loadout" data-type="loadout-skill" data-skill="CLONE"
-              class="relative p-3 rounded-xl border transition cursor-pointer bg-slate-950/90 border-slate-700 hover:border-cyan-400">
+              class="relative p-3 rounded-xl border transition cursor-pointer mb-2.5 bg-slate-950/90 border-slate-700 hover:border-cyan-400">
               <div class="flex items-center justify-between mb-1">
                 <span class="font-tactical font-extrabold text-xs sm:text-sm text-cyan-300">👥 PHÂN THÂN (CLONE)</span>
                 <span id="badgeSkillClone" class="text-[10px] font-tactical px-2 py-0.5 rounded bg-slate-800 text-slate-400">CHƯA CHỌN</span>
               </div>
               <p class="text-[11px] text-slate-300 leading-snug">
                 Tách <b>1 mảnh Giáp</b> biến thành bóng xe tăng dụ địch, chịu tối đa <b>3 phát đạn</b> (CD: <b>8.0s</b>).
+              </p>
+            </div>
+
+            <!-- SKILL OPTION 4: SPAWN HUMVEE -->
+            <div id="skillOptionHumvee" data-nav="loadout" data-type="loadout-skill" data-skill="HUMVEE"
+              class="relative p-3 rounded-xl border transition cursor-pointer bg-slate-950/90 border-slate-700 hover:border-lime-400">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-tactical font-extrabold text-xs sm:text-sm text-lime-300">🚙 GỌI XE HUMVEE</span>
+                <span id="badgeSkillHumvee" class="text-[10px] font-tactical px-2 py-0.5 rounded bg-slate-800 text-slate-400">CHƯA CHỌN</span>
+              </div>
+              <p class="text-[11px] text-slate-300 leading-snug">
+                Triệu hồi <b>1 Humvee</b> (tối đa <b>2</b>, 3 HP, súng máy 0.25 DMG / 1.25s, CD: <b>9.0s</b>). <span class="text-rose-300">Debuff: Mất 1 máu xe tăng khi xe còn tồn tại.</span>
               </p>
             </div>
           </div>
@@ -1208,6 +1221,27 @@
         jammerDuration: 0,
         dropCount: 3,
         desc: 'Tia đỏ xuyên mọi vật thể, tụ lực 1-5s (x1→x2 DMG & cỡ) | Debuff: -25% tốc bắn, 30% quá nhiệt 2s'
+      },
+      HOMING: {
+        id: 'HOMING',
+        name: 'ĐẠN ĐUỔI (HOMING)',
+        short: 'Đạn Đuổi',
+        color: '#14b8a6',
+        speed: 620,
+        damage: 2.5,           // Buff: Sát thương x1.25 (2.0 * 1.25 = 2.5)
+        fireRateMult: 1.0,
+        moveSpeedMult: 0.90,   // Debuff: Giảm 10% tốc chạy
+        turnRateMult: 1.0,
+        dashCdMult: 1.0,
+        reloadSpeedMult: 1.15, // Debuff (theo yêu cầu): Tăng 15% tốc độ nạp đạn
+        bounces: 0,
+        piercing: false,
+        explosiveRadius: 0,
+        jammerDuration: 0,
+        homingTurnRate: 4.8,   // Tốc độ bẻ lái đuổi mục tiêu (rad/s)
+        homingRange: 650,      // Tầm quét tìm địch gần nhất
+        dropCount: 3,
+        desc: 'Buff: x1.25 DMG (2.5) & Tự đuổi mục tiêu, nổ 0.25 DMG sau 2s | Debuff: +15% tốc nạp, -10% tốc chạy'
       }
     };
 
@@ -1218,8 +1252,8 @@
       return slots[player.ammoSlotIdx] || AMMO_CATALOG.NORMAL;
     }
 
-    const SPECIAL_AMMO_KEYS = ['EXPLOSIVE', 'JAMMER', 'RICOCHET', 'EMP', 'SCATTER', 'INCENDIARY', 'LIGHTNING', 'LASER'];
-    const SKILL_KEYS = ['SMOKE', 'CIWS', 'CLONE'];
+    const SPECIAL_AMMO_KEYS = ['EXPLOSIVE', 'JAMMER', 'RICOCHET', 'EMP', 'SCATTER', 'INCENDIARY', 'LIGHTNING', 'LASER', 'HOMING'];
+    const SKILL_KEYS = ['SMOKE', 'CIWS', 'CLONE', 'HUMVEE'];
 
     const playerLoadout = {
       slot2: 'EXPLOSIVE',
@@ -1276,6 +1310,14 @@
           activeBorder: 'border-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.25)]',
           badgeBg: 'bg-cyan-400 text-slate-950 font-bold',
           hoverBorder: 'hover:border-cyan-400'
+        },
+        {
+          key: 'HUMVEE',
+          card: document.getElementById('skillOptionHumvee'),
+          badge: document.getElementById('badgeSkillHumvee'),
+          activeBorder: 'border-lime-400 shadow-[0_0_15px_rgba(163,230,53,0.25)]',
+          badgeBg: 'bg-lime-400 text-slate-950 font-bold',
+          hoverBorder: 'hover:border-lime-400'
         }
       ];
 
@@ -1299,12 +1341,14 @@
       const skillNames = {
         SMOKE: 'Xả Khói Ẩn Thân',
         CIWS: 'Súng Máy Chống Đạn',
-        CLONE: 'Phân Thân (Clone)'
+        CLONE: 'Phân Thân (Clone)',
+        HUMVEE: 'Gọi Xe Humvee'
       };
       const hudSkillLabels = {
         SMOKE: 'KHÓI ẨN',
         CIWS: 'SÚNG CHỐNG ĐẠN',
-        CLONE: 'PHÂN THÂN'
+        CLONE: 'PHÂN THÂN',
+        HUMVEE: 'XE HUMVEE'
       };
 
       document.getElementById('menuLoadoutSkillSummary').textContent =
@@ -1341,7 +1385,7 @@
     function syncPracticeArmoryState() {
       const s2 = AMMO_CATALOG[playerLoadout.slot2];
       const s3 = AMMO_CATALOG[playerLoadout.slot3];
-      const skillNames = { SMOKE: 'XẢ KHÓI', CIWS: 'SÚNG CHỐNG ĐẠN', CLONE: 'PHÂN THÂN' };
+      const skillNames = { SMOKE: 'XẢ KHÓI', CIWS: 'SÚNG CHỐNG ĐẠN', CLONE: 'PHÂN THÂN', HUMVEE: 'XE HUMVEE' };
 
       const elS2 = document.getElementById('pracSlot2Name');
       const elS3 = document.getElementById('pracSlot3Name');
@@ -2313,7 +2357,7 @@
     // --- GAME CONSTANTS & STATE ---
     const MAP_SIZE = 2000;
 
-    let gameState = 'AUTH'; // 'AUTH' | 'MENU' | 'PLAYING' | 'PAUSED' | 'GAMEOVER'
+    let gameState = 'MENU'; // 'AUTH' | 'MENU' | 'PLAYING' | 'PAUSED' | 'GAMEOVER'
     let isPracticeMode = false;
     let practiceRespawnQueue = [];
     const practiceArmoryZone = { x: 820, y: 520, r: 78 };
@@ -2326,6 +2370,7 @@
 
     let player = null;
     let clones = []; // Decoy clones
+    let humvees = []; // Xe Humvee hỗ trợ
     let enemies = [];
     let bullets = [];
     let rocks = [];
@@ -2538,6 +2583,7 @@
       enemyWrecks = [];
       debrisParticles = [];
       clones = [];
+      humvees = [];
       lockedTarget = null;
 
       const center = MAP_SIZE / 2;
@@ -2778,6 +2824,7 @@
       enemyWrecks = [];
       debrisParticles = [];
       clones = [];
+      humvees = [];
       practiceRespawnQueue = [];
       lockedTarget = null;
 
@@ -2873,6 +2920,73 @@
       triggerRumble(145, 0.5, 0.4, 2);
       showToast('👥 ĐÃ TÁCH 1 GIÁP THÀNH PHÂN THÂN (CHỊU 3 PHÁT ĐẠN)!', 1800);
     }
+    
+        // --- SPAWN HUMVEE & DEBUFF -1 MÁU XE TĂNG ---
+    function applyHumveeHpDebuff() {
+      if (!player || !player.sections) return;
+      // Tìm 1 phần thân xe đang có máu (ưu tiên back -> left -> right -> front, không đụng lõi core) để trừ 1 HP
+      const order = ['back', 'left', 'right', 'front'];
+      for (const k of order) {
+        if (player.sections[k].hp > 0) {
+          player.sections[k].hp = 0;
+          player.sections[k].flash = 0.4;
+          player.humveeDebuffActive = true;
+          syncPlayerTotals();
+          updateHUD();
+          return;
+        }
+      }
+    }
+
+    function restoreHumveeHpDebuff() {
+      if (!player || !player.humveeDebuffActive) return;
+      player.humveeDebuffActive = false;
+      healPlayerSection('HP', 1);
+      updateHUD();
+      showToast('💚 HUMVEE ĐÃ RÚT/HỎNG: KHÔI PHỤC +1 MÁU XE TĂNG!', 1500);
+    }
+
+    function spawnPlayerHumvee() {
+      if (!player) return;
+      if (humvees.length >= 2) {
+        sfx.uiTick();
+        showToast('⚠️ ĐÃ ĐẠT TỐI ĐA 2 XE HUMVEE TRÊN SÂN!', 1400);
+        return;
+      }
+
+      // Chỉ kích hoạt debuff -1 máu khi chuyển từ 0 lên >= 1 chiếc Humvee
+      const wasZero = humvees.length === 0;
+
+      const sideOffset = humvees.length === 0 ? -Math.PI / 2 : Math.PI / 2;
+      const spawnAng = player.bodyAngle + sideOffset;
+      const hx = clamp(player.x + Math.cos(spawnAng) * 56, 45, MAP_SIZE - 45);
+      const hy = clamp(player.y + Math.sin(spawnAng) * 56, 45, MAP_SIZE - 45);
+
+      humvees.push({
+        x: hx,
+        y: hy,
+        bodyAngle: player.bodyAngle,
+        turretAngle: player.turretAngle,
+        width: 28,
+        height: 40,
+        radius: 18,
+        hp: 3,
+        maxHp: 3,
+        speed: 255,
+        fireCooldown: 0.4, // Bắn viên đầu nhanh, sau đó mỗi 1.25s
+        treadPhase: 0,
+        flashTimer: 0
+      });
+
+      if (wasZero) {
+        applyHumveeHpDebuff();
+      }
+
+      spawnExplosion(hx, hy, '#a3e635', 14);
+      sfx.cloneSpawn();
+      triggerRumble(135, 0.45, 0.35, 2);
+      showToast(`🚙 TRIỆU HỒI HUMVEE (${humvees.length}/2)! (-1 MÁU XE TĂNG)`, 1800);
+    }
 
     function spawnExplosion(x, y, color = '#f97316', count = 18) {
       for (let i = 0; i < count; i++) {
@@ -2948,6 +3062,37 @@
           e.y += Math.sin(ang) * 28;
           resolveTankObstacles(e, false);
 
+          if (e.hp <= 0) {
+            handleEnemyDestroyed(ei);
+          }
+        }
+      }
+    }
+
+    // Vụ nổ nhỏ 0.25 damage khi Đạn Đuổi bay quá 2s không trúng mục tiêu
+    function detonateSmallHomingExplosion(x, y) {
+      const smallRadius = 65;
+      const smallDamage = 0.25;
+
+      spawnExplosion(x, y, '#14b8a6', 14);
+      sfx.explosion();
+      particles.push({
+        x,
+        y,
+        vx: 0,
+        vy: 0,
+        r: smallRadius,
+        isRing: true,
+        color: '#2dd4bf',
+        life: 0.25,
+        maxLife: 0.25
+      });
+
+      for (let ei = enemies.length - 1; ei >= 0; ei--) {
+        const e = enemies[ei];
+        if (dist(x, y, e.x, e.y) <= smallRadius + e.radius) {
+          e.hp -= smallDamage;
+          spawnFloatingText(e.x, e.y - e.radius - 10, `-${smallDamage}`, '#2dd4bf');
           if (e.hp <= 0) {
             handleEnemyDestroyed(ei);
           }
@@ -3188,7 +3333,22 @@
         }
         spawnPlayerClone();
         player.specialCooldown = 8.0;
+      } else if (player.specialSkill === 'HUMVEE') {
+        if (humvees.length >= 2) {
+          sfx.uiTick();
+          triggerRumble(70, 0.25, 0.15, 2);
+          showToast('⚠️ ĐÃ ĐẠT TỐI ĐA 2 XE HUMVEE!', 1500);
+          return;
+        }
+        if (player.hp <= 1 && humvees.length === 0) {
+          sfx.uiTick();
+          showToast('⚠️ MÁU QUÁ THẤP KHÔNG THỂ CHỊU DEBUFF HUMVEE!', 1500);
+          return;
+        }
+        spawnPlayerHumvee();
+        player.specialCooldown = 9.0;
       }
+
     }
 
     // --- PLAYER ACTIONS ---
@@ -3424,10 +3584,13 @@
           piercing: spec.piercing,
           explosiveRadius: spec.explosiveRadius,
           jammerDuration: spec.jammerDuration || 0,
+          homingTurnRate: spec.homingTurnRate || 0,
+          homingRange: spec.homingRange || 0,
+          smokeTimer: 0,
           isOverdrive,
           ignoredTrees,
           color: isOverdrive ? '#c084fc' : spec.color,
-          life: 1.8
+          life: spec.id === 'HOMING' ? 2.0 : 1.8
         });
       }
 
@@ -4091,6 +4254,82 @@
           clones.splice(ci, 1);
         }
       }
+      
+      // --- UPDATE HUMVEES (THEO NGƯỜI CHƠI + BẮN 0.25 DMG MỖI 1.25s) ---
+      for (let hi = humvees.length - 1; hi >= 0; hi--) {
+        const h = humvees[hi];
+        h.flashTimer = Math.max(0, h.flashTimer - dt);
+        h.fireCooldown = Math.max(0, h.fireCooldown - dt);
+
+        // 1. Di chuyển bám theo người chơi (giữ khoảng cách 75px)
+        const flankAngle = player.bodyAngle + (hi === 0 ? -2.2 : 2.2);
+        const followX = player.x + Math.cos(flankAngle) * 75;
+        const followY = player.y + Math.sin(flankAngle) * 75;
+        const distToSlot = dist(h.x, h.y, followX, followY);
+
+        if (distToSlot > 18) {
+          const moveAng = Math.atan2(followY - h.y, followX - h.x);
+          const diff = normalizeAngle(moveAng - h.bodyAngle);
+          h.bodyAngle = normalizeAngle(h.bodyAngle + clamp(diff, -7 * dt, 7 * dt));
+          const moveSpd = Math.min(h.speed, distToSlot * 3.2);
+          h.x += Math.cos(h.bodyAngle) * moveSpd * dt;
+          h.y += Math.sin(h.bodyAngle) * moveSpd * dt;
+          h.treadPhase += moveSpd * 0.6 * dt;
+        }
+        resolveTankObstacles(h, false);
+
+        // 2. Tìm kẻ địch gần nhất trong tầm 620px để bắn súng máy
+        let nearestEnemy = null;
+        let minDist = 620;
+        for (const e of enemies) {
+          const de = dist(h.x, h.y, e.x, e.y);
+          if (de < minDist) {
+            minDist = de;
+            nearestEnemy = e;
+          }
+        }
+
+        if (nearestEnemy) {
+          const aimAng = Math.atan2(nearestEnemy.y - h.y, nearestEnemy.x - h.x);
+          const tDiff = normalizeAngle(aimAng - h.turretAngle);
+          h.turretAngle = normalizeAngle(h.turretAngle + clamp(tDiff, -10 * dt, 10 * dt));
+
+          if (h.fireCooldown <= 0 && Math.abs(tDiff) < 0.25) {
+            h.fireCooldown = 1.25; // Mỗi 1.25 giây bắn 1 viên
+            const bx = h.x + Math.cos(h.turretAngle) * 22;
+            const by = h.y + Math.sin(h.turretAngle) * 22;
+            bullets.push({
+              x: bx,
+              y: by,
+              vx: Math.cos(h.turretAngle) * 820,
+              vy: Math.sin(h.turretAngle) * 820,
+              owner: 'PLAYER',
+              ammoId: 'HUMVEE_MG',
+              damage: 0.25, // 0.25 sát thương
+              bounces: 0,
+              piercing: false,
+              explosiveRadius: 0,
+              color: '#bef264',
+              life: 1.1
+            });
+            spawnExplosion(bx, by, '#bef264', 4);
+            sfx.playTone(980, 420, 0.05, 'square', 0.1);
+          }
+        } else {
+          h.turretAngle = h.bodyAngle;
+        }
+
+        // Xóa Humvee nếu hết 3 máu
+        if (h.hp <= 0) {
+          spawnExplosion(h.x, h.y, '#a3e635', 22);
+          sfx.explosion();
+          humvees.splice(hi, 1);
+          if (humvees.length === 0) {
+            restoreHumveeHpDebuff();
+          }
+        }
+      }
+
 
       // --- RADAR SWEEP DETECTION FOR MINIMAP ---
       const sweepAngle = (performance.now() * 0.0025) % (Math.PI * 2);
@@ -4558,6 +4797,49 @@
       // --- BULLETS UPDATE ---
       for (let i = bullets.length - 1; i >= 0; i--) {
         const b = bullets[i];
+
+        // Cơ chế Đạn Đuổi: ưu tiên mục tiêu đang Lock-on, nếu không có thì tìm địch gần nhất
+        if (b.ammoId === 'HOMING' && b.owner === 'PLAYER') {
+          let target = (lockedTarget && enemies.includes(lockedTarget)) ? lockedTarget : null;
+          if (!target) {
+            let minDist = b.homingRange || 650;
+            for (const e of enemies) {
+              const d = dist(b.x, b.y, e.x, e.y);
+              if (d < minDist) {
+                minDist = d;
+                target = e;
+              }
+            }
+          }
+
+          if (target) {
+            const currentSpeed = Math.hypot(b.vx, b.vy);
+            const currentAngle = Math.atan2(b.vy, b.vx);
+            const desiredAngle = Math.atan2(target.y - b.y, target.x - b.x);
+            const angleDiff = normalizeAngle(desiredAngle - currentAngle);
+            const maxTurn = (b.homingTurnRate || 4.8) * dt;
+            const newAngle = normalizeAngle(currentAngle + clamp(angleDiff, -maxTurn, maxTurn));
+            b.vx = Math.cos(newAngle) * currentSpeed;
+            b.vy = Math.sin(newAngle) * currentSpeed;
+          }
+
+          // Tạo vệt khói trắng/xám mờ phía sau khi đạn bay
+          b.smokeTimer = (b.smokeTimer || 0) - dt;
+          if (b.smokeTimer <= 0) {
+            b.smokeTimer = 0.025;
+            particles.push({
+              x: b.x - b.vx * 0.015 + (Math.random() - 0.5) * 4,
+              y: b.y - b.vy * 0.015 + (Math.random() - 0.5) * 4,
+              vx: (Math.random() - 0.5) * 18,
+              vy: (Math.random() - 0.5) * 18,
+              r: 3.5 + Math.random() * 2.5,
+              color: 'rgba(203, 213, 225, 0.75)',
+              life: 0.35,
+              maxLife: 0.35
+            });
+          }
+        }
+
         b.x += b.vx * dt;
         b.y += b.vy * dt;
         b.life -= dt;
@@ -4565,6 +4847,8 @@
         if (b.life <= 0) {
           if (b.explosiveRadius > 0 && b.owner === 'PLAYER') {
             detonateExplosiveShell(b.x, b.y, b.damage, b.isOverdrive);
+          } else if (b.ammoId === 'HOMING' && b.owner === 'PLAYER') {
+            detonateSmallHomingExplosion(b.x, b.y);
           }
           bullets.splice(i, 1);
           continue;
@@ -4758,6 +5042,33 @@
             }
           }
           if (hitClone) {
+            bullets.splice(i, 1);
+            continue;
+          }
+          
+          // Kiểm tra đạn địch bắn trúng xe Humvee (3 máu)
+          let hitHumvee = false;
+          for (let hi = humvees.length - 1; hi >= 0; hi--) {
+            const h = humvees[hi];
+            if (dist(b.x, b.y, h.x, h.y) < h.radius + 5) {
+              h.hp -= b.damage;
+              h.flashTimer = 0.18;
+              spawnExplosion(b.x, b.y, '#a3e635', 10);
+              sfx.ricochet();
+              if (h.hp <= 0) {
+                spawnExplosion(h.x, h.y, '#a3e635', 22);
+                humvees.splice(hi, 1);
+                if (humvees.length === 0) {
+                  restoreHumveeHpDebuff();
+                } else {
+                  showToast('💥 1 XE HUMVEE ĐÃ BỊ PHÁ HỦY!', 1200);
+                }
+              }
+              hitHumvee = true;
+              break;
+            }
+          }
+          if (hitHumvee) {
             bullets.splice(i, 1);
             continue;
           }
@@ -5146,6 +5457,25 @@
         ctx.arc(43 - recoil, 0, 4.5, 0, Math.PI * 2);
         ctx.fill();
 
+      } else if (isPlayer && currentAmmoId === 'HOMING') {
+        // 9. ĐẠN ĐUỔI (HOMING): Bệ phóng tên lửa có cánh dẫn hướng & đầu dò ngọc bích
+        ctx.beginPath();
+        ctx.roundRect(8 - recoil, -6.5, 28, 13, 2.5);
+        ctx.fill();
+        ctx.stroke();
+
+        // 2 cánh ổn định 2 bên thân nòng
+        ctx.fillStyle = turretFill;
+        ctx.fillRect(16 - recoil, -9, 10, 2.5);
+        ctx.fillRect(16 - recoil, 6.5, 10, 2.5);
+
+        // Đầu phóng dẫn đường màu xanh ngọc
+        ctx.fillStyle = '#2dd4bf';
+        ctx.beginPath();
+        ctx.roundRect(34 - recoil, -5.5, 7, 11, 2);
+        ctx.fill();
+        ctx.stroke();
+
       } else {
         // ĐẠN THƯỜNG (NORMAL) & XE ĐỊCH: Nòng tiêu chuẩn
         ctx.beginPath();
@@ -5234,6 +5564,54 @@
           ctx.arc(0, 0, tank.radius + 6, 0, Math.PI * 2);
           ctx.stroke();
         }
+      }
+
+      ctx.restore();
+    }
+    
+    function drawHumvee(ctx, h) {
+      ctx.save();
+      ctx.translate(h.x, h.y);
+
+      // Thân xe Humvee xoay theo bodyAngle
+      ctx.save();
+      ctx.rotate(h.bodyAngle);
+
+      // 4 bánh xe địa hình
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-15, -16, 10, 4);
+      ctx.fillRect(6, -16, 10, 4);
+      ctx.fillRect(-15, 12, 10, 4);
+      ctx.fillRect(6, 12, 10, 4);
+
+      // Thân xe bọc thép nhẹ màu xanh oliu/lime
+      ctx.fillStyle = h.flashTimer > 0 ? '#fef08a' : '#365314';
+      ctx.strokeStyle = '#a3e635';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-20, -13, 40, 26, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Kính chắn gió phía trước
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(8, -9, 5, 18);
+      ctx.restore();
+
+      // Súng máy trên nóc xoay theo turretAngle
+      ctx.save();
+      ctx.rotate(h.turretAngle);
+      ctx.fillStyle = '#bef264';
+      ctx.fillRect(0, -2, 22, 4);
+      ctx.beginPath();
+      ctx.arc(0, 0, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Thanh 3 máu phía trên Humvee
+      for (let i = 0; i < h.maxHp; i++) {
+        ctx.fillStyle = i < h.hp ? '#a3e635' : 'rgba(15, 23, 42, 0.8)';
+        ctx.fillRect(-13 + i * 9, -h.radius - 10, 7, 4);
       }
 
       ctx.restore();
@@ -5619,6 +5997,10 @@
 
       for (const c of clones) {
         drawTank(ctx, c, true, true);
+      }
+      
+      for (const h of humvees) {
+        drawHumvee(ctx, h);
       }
 
       if (lockedTarget && enemies.includes(lockedTarget)) {
@@ -6251,6 +6633,10 @@
       } else if (player.specialSkill === 'CLONE' && clones.length > 0) {
         cdSpecialEl.textContent = `BÓNG (${clones[0].hitsLeft}/3)`;
         cdSpecialEl.className = 'font-tactical font-bold text-xs text-cyan-300 my-0.5 animate-pulse';
+      // Trong updateHUD()
+      } else if (player.specialSkill === 'HUMVEE' && humvees.length > 0) {
+        cdSpecialEl.textContent = `XE (${humvees.length}/2)`;
+        cdSpecialEl.className = 'font-tactical font-bold text-xs text-lime-300 my-0.5';
       } else if (player.specialCooldown > 0) {
         cdSpecialEl.textContent = `${player.specialCooldown.toFixed(1)}s`;
         cdSpecialEl.className = 'font-tactical font-bold text-xs text-rose-400 my-0.5';
@@ -6282,8 +6668,18 @@
 
       requestAnimationFrame(gameLoop);
     }
+    
+    function ensureGuestSession() {
+      if (!currentUser) {
+        currentUser = 'GUEST_COMMANDER';
+        document.getElementById('currentUserLabel').textContent = currentUser;
+        document.getElementById('userBadge').classList.remove('hidden');
+        document.getElementById('userBadge').classList.add('flex');
+      }
+    }
 
     function startNewGame() {
+      ensureGuestSession();
       if (!currentUser) {
         authOverlay.classList.remove('hidden');
         mainMenuOverlay.classList.add('hidden');
@@ -6312,6 +6708,7 @@
     }
 
     function startPracticeMode() {
+      ensureGuestSession();
       if (!currentUser) {
         authOverlay.classList.remove('hidden');
         mainMenuOverlay.classList.add('hidden');
@@ -6353,6 +6750,8 @@
     document.getElementById('practiceBtn').addEventListener('click', startPracticeMode);
     document.getElementById('restartBtn').addEventListener('click', startNewGame);
     document.getElementById('backToMenuBtn').addEventListener('click', () => {
+      humvees = [];
+      clones = [];
       gameOverModal.classList.add('hidden');
       hudOverlay.classList.add('hidden');
       mainMenuOverlay.classList.remove('hidden');
@@ -6384,6 +6783,7 @@
     document.getElementById('skillOptionSmoke').addEventListener('click', () => selectLoadoutSkill('SMOKE'));
     document.getElementById('skillOptionCiws').addEventListener('click', () => selectLoadoutSkill('CIWS'));
     document.getElementById('skillOptionClone').addEventListener('click', () => selectLoadoutSkill('CLONE'));
+    document.getElementById('skillOptionHumvee').addEventListener('click', () => selectLoadoutSkill('HUMVEE'));
 
     // Nút đổi nhanh đạn & kỹ năng trong khu Practice Armory
     document.getElementById('pracPrevSlot2').addEventListener('click', () => cycleLoadoutSlot(2, -1));
@@ -6429,6 +6829,8 @@
     document.getElementById('saveSettingsBtn').addEventListener('click', closeSettings);
     document.getElementById('resumeFromSettingsBtn').addEventListener('click', closeSettings);
     document.getElementById('quitToMenuFromPauseBtn').addEventListener('click', () => {
+      humvees = [];
+      clones = []; 
       settingsModal.classList.add('hidden');
       hudOverlay.classList.add('hidden');
       mainMenuOverlay.classList.remove('hidden');
@@ -6705,14 +7107,16 @@
       inp.addEventListener('touchend', forceFocusInput, { passive: true });
       inp.addEventListener('click', forceFocusInput);
     });
-
+    
     window.onload = () => {
       generateMap();
       updateLoadoutUI();
       setMovementMode('NORMAL', false);
       setInputMode('CONSOLE', false);
       if (!restoreRememberedSession()) {
-        switchAuthTab('LOGIN');
+        authOverlay.classList.add('hidden');
+        mainMenuOverlay.classList.remove('hidden');
+        gameState = 'MENU';
       }
       refreshUIFocus();
       requestAnimationFrame(gameLoop);
