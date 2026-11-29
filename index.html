@@ -608,13 +608,37 @@
 
             <!-- SKILL OPTION 4: SPAWN HUMVEE -->
             <div id="skillOptionHumvee" data-nav="loadout" data-type="loadout-skill" data-skill="HUMVEE"
-              class="relative p-3 rounded-xl border transition cursor-pointer bg-slate-950/90 border-slate-700 hover:border-lime-400">
+              class="relative p-3 rounded-xl border transition cursor-pointer mb-2.5 bg-slate-950/90 border-slate-700 hover:border-lime-400">
               <div class="flex items-center justify-between mb-1">
                 <span class="font-tactical font-extrabold text-xs sm:text-sm text-lime-300">🚙 GỌI XE HUMVEE</span>
                 <span id="badgeSkillHumvee" class="text-[10px] font-tactical px-2 py-0.5 rounded bg-slate-800 text-slate-400">CHƯA CHỌN</span>
               </div>
               <p class="text-[11px] text-slate-300 leading-snug">
-                Triệu hồi <b>1 Humvee</b> (tối đa <b>2</b>, 3 HP, súng máy 0.25 DMG / 1.25s, CD: <b>9.0s</b>). <span class="text-rose-300">Debuff: Mất 1 máu xe tăng khi xe còn tồn tại.</span>
+                Triệu hồi <b>1 Humvee</b> (tối đa <b>2</b>, 3 HP, CD: <b>9.0s</b>). <span class="text-rose-300">Debuff: Mất 1 máu xe tăng; khóa gọi nếu tổng máu ≤ 2.</span>
+              </p>
+            </div>
+
+            <!-- SKILL OPTION 5: FORCE FIELD SHIELD -->
+            <div id="skillOptionShield" data-nav="loadout" data-type="loadout-skill" data-skill="SHIELD"
+              class="relative p-3 rounded-xl border transition cursor-pointer mb-2.5 bg-slate-950/90 border-slate-700 hover:border-blue-400">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-tactical font-extrabold text-xs sm:text-sm text-blue-300">💠 TRƯỜNG LỰC</span>
+                <span id="badgeSkillShield" class="text-[10px] font-tactical px-2 py-0.5 rounded bg-slate-800 text-slate-400">CHƯA CHỌN</span>
+              </div>
+              <p class="text-[11px] text-slate-300 leading-snug">
+                Tạo vòng khiên xanh lam <b>4.5s</b> chặn đạn địch & <b>45% bật ngược</b> (CD: <b>8.5s</b>). <span class="text-rose-300">Debuff: Tốn 1 mảnh Giáp & giảm 25% sát thương khi bật.</span>
+              </p>
+            </div>
+
+            <!-- SKILL OPTION 6: MINE LAYER -->
+            <div id="skillOptionMine" data-nav="loadout" data-type="loadout-skill" data-skill="MINE"
+              class="relative p-3 rounded-xl border transition cursor-pointer bg-slate-950/90 border-slate-700 hover:border-orange-400">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-tactical font-extrabold text-xs sm:text-sm text-orange-300">💣 RẢI MÌN</span>
+                <span id="badgeSkillMine" class="text-[10px] font-tactical px-2 py-0.5 rounded bg-slate-800 text-slate-400">CHƯA CHỌN</span>
+              </div>
+              <p class="text-[11px] text-slate-300 leading-snug">
+                Thả mìn mờ phía sau xe (tối đa <b>4 quả</b>, CD: <b>5.0s</b>), trói chân địch <b>2.2s</b>. <span class="text-rose-300">Debuff: Sau 2s người chơi đạp phải bị -30% tốc, dash ngắn & khóa nhảy 1.75s.</span>
               </p>
             </div>
           </div>
@@ -1253,7 +1277,7 @@
     }
 
     const SPECIAL_AMMO_KEYS = ['EXPLOSIVE', 'JAMMER', 'RICOCHET', 'EMP', 'SCATTER', 'INCENDIARY', 'LIGHTNING', 'LASER', 'HOMING'];
-    const SKILL_KEYS = ['SMOKE', 'CIWS', 'CLONE', 'HUMVEE'];
+    const SKILL_KEYS = ['SMOKE', 'CIWS', 'CLONE', 'HUMVEE', 'SHIELD', 'MINE'];
 
     const playerLoadout = {
       slot2: 'EXPLOSIVE',
@@ -1318,6 +1342,22 @@
           activeBorder: 'border-lime-400 shadow-[0_0_15px_rgba(163,230,53,0.25)]',
           badgeBg: 'bg-lime-400 text-slate-950 font-bold',
           hoverBorder: 'hover:border-lime-400'
+        },
+        {
+          key: 'SHIELD',
+          card: document.getElementById('skillOptionShield'),
+          badge: document.getElementById('badgeSkillShield'),
+          activeBorder: 'border-blue-400 shadow-[0_0_15px_rgba(96,165,250,0.25)]',
+          badgeBg: 'bg-blue-400 text-slate-950 font-bold',
+          hoverBorder: 'hover:border-blue-400'
+        },
+        {
+          key: 'MINE',
+          card: document.getElementById('skillOptionMine'),
+          badge: document.getElementById('badgeSkillMine'),
+          activeBorder: 'border-orange-400 shadow-[0_0_15px_rgba(251,146,60,0.25)]',
+          badgeBg: 'bg-orange-400 text-slate-950 font-bold',
+          hoverBorder: 'hover:border-orange-400'
         }
       ];
 
@@ -1342,13 +1382,17 @@
         SMOKE: 'Xả Khói Ẩn Thân',
         CIWS: 'Súng Máy Chống Đạn',
         CLONE: 'Phân Thân (Clone)',
-        HUMVEE: 'Gọi Xe Humvee'
+        HUMVEE: 'Gọi Xe Humvee',
+        SHIELD: 'Trường Lực',
+        MINE: 'Rải Mìn'
       };
       const hudSkillLabels = {
         SMOKE: 'KHÓI ẨN',
         CIWS: 'SÚNG CHỐNG ĐẠN',
         CLONE: 'PHÂN THÂN',
-        HUMVEE: 'XE HUMVEE'
+        HUMVEE: 'XE HUMVEE',
+        SHIELD: 'TRƯỜNG LỰC',
+        MINE: 'RẢI MÌN'
       };
 
       document.getElementById('menuLoadoutSkillSummary').textContent =
@@ -1385,7 +1429,7 @@
     function syncPracticeArmoryState() {
       const s2 = AMMO_CATALOG[playerLoadout.slot2];
       const s3 = AMMO_CATALOG[playerLoadout.slot3];
-      const skillNames = { SMOKE: 'XẢ KHÓI', CIWS: 'SÚNG CHỐNG ĐẠN', CLONE: 'PHÂN THÂN', HUMVEE: 'XE HUMVEE' };
+      const skillNames = { SMOKE: 'XẢ KHÓI', CIWS: 'SÚNG CHỐNG ĐẠN', CLONE: 'PHÂN THÂN', HUMVEE: 'XE HUMVEE', SHIELD: 'TRƯỜNG LỰC', MINE: 'RẢI MÌN' };
 
       const elS2 = document.getElementById('pracSlot2Name');
       const elS3 = document.getElementById('pracSlot3Name');
@@ -2371,6 +2415,7 @@
     let player = null;
     let clones = []; // Decoy clones
     let humvees = []; // Xe Humvee hỗ trợ
+    let mines = [];   // Mìn rải trên bản đồ
     let enemies = [];
     let bullets = [];
     let rocks = [];
@@ -2584,6 +2629,7 @@
       debrisParticles = [];
       clones = [];
       humvees = [];
+      mines =[];
       lockedTarget = null;
 
       const center = MAP_SIZE / 2;
@@ -2713,7 +2759,9 @@
         inStealth: false,
         stealthBrokenTimer: 0, // Thời gian bị lộ vị trí khi nổ súng trong bụi cây / khói
         recoilOffset: 0,
-        invulnTimer: 0
+        invulnTimer: 0,
+        shieldTimer: 0,          // Thời gian bật Trường lực (4.5s)
+        mineSlowTimer: 0        // Thời gian dính debuff mìn (-30% tốc, dash ngắn, khóa nhảy trong 1.75s)
       };
     }
 
@@ -2825,6 +2873,7 @@
       debrisParticles = [];
       clones = [];
       humvees = [];
+      mines =[];
       practiceRespawnQueue = [];
       lockedTarget = null;
 
@@ -3340,13 +3389,58 @@
           showToast('⚠️ ĐÃ ĐẠT TỐI ĐA 2 XE HUMVEE!', 1500);
           return;
         }
-        if (player.hp <= 1 && humvees.length === 0) {
+        // Khi người chơi chỉ còn <= 2 máu (tính luôn lõi bên trong) thì không thể spawn xe
+        if (player.hp <= 2) {
           sfx.uiTick();
-          showToast('⚠️ MÁU QUÁ THẤP KHÔNG THỂ CHỊU DEBUFF HUMVEE!', 1500);
+          triggerRumble(70, 0.25, 0.15, 2);
+          showToast('⚠️ CHỈ CÒN ≤ 2 MÁU (TÍNH CẢ LÕI)! KHÔNG THỂ GỌI HUMVEE!', 1700);
           return;
         }
         spawnPlayerHumvee();
         player.specialCooldown = 9.0;
+      } else if (player.specialSkill === 'SHIELD') {
+        if (player.shieldTimer > 0) return;
+        if (player.armor <= 0) {
+          sfx.uiTick();
+          triggerRumble(70, 0.25, 0.15, 2);
+          showToast('⚠️ KHÔNG CÓ MẢNH GIÁP ĐỂ TẠO TRƯỜNG LỰC!', 1600);
+          return;
+        }
+        // Debuff: Lấy 1 mảnh giáp tạo khiên (ưu tiên giáp ngoài trước, lõi sau)
+        const sacrificeOrder = ['back', 'left', 'right', 'front', 'core'];
+        for (const k of sacrificeOrder) {
+          if (player.sections[k].armor > 0) {
+            player.sections[k].armor = 0;
+            player.sections[k].flash = 0.35;
+            break;
+          }
+        }
+        syncPlayerTotals();
+        updateHUD();
+
+        player.shieldTimer = 4.5;
+        player.specialCooldown = 8.5;
+        sfx.parry();
+        triggerRumble(140, 0.5, 0.45, 2);
+        showToast('💠 ĐÃ BẬT TRƯỜNG LỰC (4.5s) • (-1 GIÁP, -25% SÁT THƯƠNG)!', 1800);
+      } else if (player.specialSkill === 'MINE') {
+        if (mines.length >= 4) {
+          mines.shift(); // Xóa quả mìn cũ nhất nếu vượt quá 4 quả
+        }
+        const rearAngle = player.bodyAngle + Math.PI;
+        const mx = clamp(player.x + Math.cos(rearAngle) * 34, 30, MAP_SIZE - 30);
+        const my = clamp(player.y + Math.sin(rearAngle) * 34, 30, MAP_SIZE - 30);
+        mines.push({
+          x: mx,
+          y: my,
+          radius: 16,
+          age: 0,           // Đếm thời gian: sau 2.0s người chơi đạp vào sẽ dính debuff
+          life: 25.0
+        });
+        player.specialCooldown = 5.0;
+        sfx.uiConfirm();
+        triggerRumble(100, 0.4, 0.3, 2);
+        showToast('💣 ĐÃ RẢI MÌN TÀNG HÌNH PHÍA SAU XE!', 1400);
       }
 
     }
@@ -3415,7 +3509,8 @@
       // Tính sát thương & kích thước theo thời gian giữ (1s->x1 ... 5s->x2)
       const { mult, pct } = getLaserChargeStats(chargeTime);
       const baseDmg = isOverdrive ? spec.damage + 1 : spec.damage;
-      const finalDamage = Number((baseDmg * mult).toFixed(2));
+      const shieldDmgMult = player.shieldTimer > 0 ? 0.75 : 1.0;
+      const finalDamage = Number((baseDmg * mult * shieldDmgMult).toFixed(2));
       const beamWidth = 7 * mult; // Kích thước đường đạn tỉ lệ thuận x1 -> x2
 
       const muzzleDist = 36;
@@ -3546,6 +3641,7 @@
       const ignoredTrees = trees.filter(t => dist(player.x, player.y, t.x, t.y) < t.r + 18);
 
       const spec = activeSlots[slotIdx];
+      const shieldDmgMult = player.shieldTimer > 0 ? 0.75 : 1.0; // Giảm 25% sát thương khi bật Trường lực
       const muzzleDist = 36;
       const bx = player.x + Math.cos(player.turretAngle) * muzzleDist;
       const by = player.y + Math.sin(player.turretAngle) * muzzleDist;
@@ -3560,7 +3656,7 @@
             vy: Math.sin(spread) * spec.speed,
             owner: 'PLAYER',
             ammoId: spec.id,
-            damage: spec.damage,
+            damage: Number((spec.damage * shieldDmgMult).toFixed(2)),
             bounces: 0,
             piercing: false,
             explosiveRadius: 0,
@@ -3572,6 +3668,7 @@
           });
         }
       } else {
+        const baseBulletDmg = isOverdrive ? spec.damage + 1 : spec.damage;
         bullets.push({
           x: bx,
           y: by,
@@ -3579,7 +3676,7 @@
           vy: Math.sin(player.turretAngle) * spec.speed,
           owner: 'PLAYER',
           ammoId: spec.id,
-          damage: isOverdrive ? spec.damage + 1 : spec.damage,
+          damage: Number((baseBulletDmg * shieldDmgMult).toFixed(2)),
           bounces: spec.bounces,
           piercing: spec.piercing,
           explosiveRadius: spec.explosiveRadius,
@@ -3631,7 +3728,7 @@
     function triggerDash(direction) {
       if (!player || player.dashCooldown > 0) return;
       const dashAngle = player.bodyAngle + (Math.PI / 2) * direction;
-      const dashForce = 680;
+      const dashForce = (player.mineSlowTimer || 0) > 0 ? 400 : 680; // Dash ngắn hơn nếu dính mìn
       player.dashVx = Math.cos(dashAngle) * dashForce;
       player.dashVy = Math.sin(dashAngle) * dashForce;
       const curSpec = getCurrentPlayerAmmoSpec();
@@ -3665,7 +3762,7 @@
     function triggerForwardDash() {
       if (!player || player.forwardDashCooldown > 0) return;
       const dashAngle = player.bodyAngle;
-      const dashForce = 740;
+      const dashForce = (player.mineSlowTimer || 0) > 0 ? 440 : 740; // Dash ngắn hơn nếu dính mìn
       player.dashVx = Math.cos(dashAngle) * dashForce;
       player.dashVy = Math.sin(dashAngle) * dashForce;
       const curSpec = getCurrentPlayerAmmoSpec();
@@ -3698,6 +3795,11 @@
     // Hydraulic Jump (Triangle button)
     function triggerHydraulicJump() {
       if (!player || player.jumpCooldown > 0 || player.jumpTimer > 0) return;
+      if ((player.mineSlowTimer || 0) > 0) {
+        sfx.uiTick();
+        showToast('⚠️ DÍNH MÌN: VÔ HIỆU HÓA NHẢY!', 900);
+        return;
+      }
       player.jumpTimer = 0.55;
       player.jumpCooldown = 2.4;
       sfx.jump();
@@ -3963,8 +4065,10 @@
       }
 
       const curSpec = getCurrentPlayerAmmoSpec();
-      // Debuff kỹ năng Xả Khói: giảm 5% tốc độ di chuyển
-      const skillSpeedMult = player.specialSkill === 'SMOKE' ? 0.95 : 1.0;
+      // Debuff kỹ năng Xả Khói (-5%) và Debuff đạp phải mìn (-30%)
+      const smokeMult = player.specialSkill === 'SMOKE' ? 0.95 : 1.0;
+      const mineSlowMult = (player.mineSlowTimer || 0) > 0 ? 0.70 : 1.0;
+      const skillSpeedMult = smokeMult * mineSlowMult;
       const totalMoveMult = (curSpec.moveSpeedMult || 1.0) * skillSpeedMult;
       const totalTurnMult = curSpec.turnRateMult || 1.0;
 
@@ -4231,6 +4335,8 @@
         player.overdriveCooldown = Math.max(0, player.overdriveCooldown - dt);
       }
       player.invulnTimer = Math.max(0, player.invulnTimer - dt);
+      player.shieldTimer = Math.max(0, (player.shieldTimer || 0) - dt);
+      player.mineSlowTimer = Math.max(0, (player.mineSlowTimer || 0) - dt);
       player.recoilOffset = Math.max(0, player.recoilOffset - 35 * dt);
       if (player.sections) {
         ['front', 'back', 'left', 'right', 'core'].forEach((k) => {
@@ -4319,19 +4425,59 @@
           h.turretAngle = h.bodyAngle;
         }
 
-        // Xóa Humvee nếu hết 3 máu
-        if (h.hp <= 0) {
-          spawnExplosion(h.x, h.y, '#a3e635', 22);
-          sfx.explosion();
-          humvees.splice(hi, 1);
-          if (humvees.length === 0) {
-            restoreHumveeHpDebuff();
-          }
+      // Xóa Humvee nếu hết 3 máu
+      if (h.hp <= 0) {
+        spawnExplosion(h.x, h.y, '#a3e635', 22);
+        sfx.explosion();
+        humvees.splice(hi, 1);
+        if (humvees.length === 0) {
+          restoreHumveeHpDebuff();
         }
       }
+    }
 
+    // --- UPDATE MINES (RẢI MÌN) ---
+    for (let mi = mines.length - 1; mi >= 0; mi--) {
+      const m = mines[mi];
+      m.age += dt;
+      m.life -= dt;
+      if (m.life <= 0) {
+        mines.splice(mi, 1);
+        continue;
+      }
 
-      // --- RADAR SWEEP DETECTION FOR MINIMAP ---
+      // 1. Kẻ địch đạp phải -> Đứng im bất động 2.2s (chỉ có thể xoay tháp & bắn)
+      let triggered = false;
+      for (const e of enemies) {
+        if (dist(m.x, m.y, e.x, e.y) <= m.radius + e.radius * 0.75) {
+          e.rootedTimer = 2.2;
+          spawnExplosion(m.x, m.y, '#fb923c', 18);
+          spawnFloatingText(e.x, e.y - e.radius - 14, '💣 TRÓI CHÂN!', '#fb923c');
+          sfx.explosion();
+          triggerRumble(140, 0.5, 0.5, 2);
+          showToast('💣 ĐỊCH ĐẠP MÌN! ĐỨNG IM BẤT ĐỘNG (CHỈ BẮN ĐƯỢC)!', 1500);
+          triggered = true;
+          break;
+        }
+      }
+      if (triggered) {
+        mines.splice(mi, 1);
+        continue;
+      }
+
+      // 2. Debuff: Sau 2s chưa ai đạp, nếu người chơi đạp phải -> -30% tốc, dash ngắn & khóa nhảy 1.75s
+      if (m.age >= 2.0 && player.jumpTimer <= 0 && dist(m.x, m.y, player.x, player.y) <= m.radius + player.radius * 0.7) {
+        player.mineSlowTimer = 1.75;
+        spawnExplosion(m.x, m.y, '#f97316', 14);
+        spawnFloatingText(player.x, player.y - 34, '⚠️ DÍNH MÌN (1.75s)!', '#fb923c');
+        sfx.jammerHit();
+        triggerRumble(160, 0.6, 0.5, 3);
+        showToast('⚠️ ĐẠP PHẢI MÌN! -30% TỐC, DASH NGẮN & KHÓA NHẢY (1.75s)!', 1800);
+        mines.splice(mi, 1);
+      }
+    }
+
+    // --- RADAR SWEEP DETECTION FOR MINIMAP ---
       const sweepAngle = (performance.now() * 0.0025) % (Math.PI * 2);
       const mapCenter = MAP_SIZE / 2;
       for (const e of enemies) {
@@ -4669,10 +4815,13 @@
           e.jammedTimer = Math.max(0, e.jammedTimer - dt);
           continue;
         }
-        if (e.stunTimer > 0) {
-          e.stunTimer = Math.max(0, e.stunTimer - dt);
-          continue;
-        }
+      if (e.stunTimer > 0) {
+        e.stunTimer = Math.max(0, e.stunTimer - dt);
+        continue;
+      }
+      if (e.rootedTimer > 0) {
+        e.rootedTimer = Math.max(0, e.rootedTimer - dt);
+      }
 
         // Chuyển động qua lại cho bia tập luyện (không tấn công người chơi)
         if (e.isDummy) {
@@ -4775,10 +4924,11 @@
         const bodyDiff = normalizeAngle(desiredBodyAngle - e.bodyAngle);
         e.bodyAngle = normalizeAngle(e.bodyAngle + clamp(bodyDiff, -2.5 * dt, 2.5 * dt));
 
-        const effectiveSpeed = e.speed * (e.shockMoveMult || 1.0);
-        e.x += Math.cos(e.bodyAngle) * effectiveSpeed * moveFactor * dt;
-        e.y += Math.sin(e.bodyAngle) * effectiveSpeed * moveFactor * dt;
-        e.treadPhase += effectiveSpeed * moveFactor * 0.6 * dt;
+      const effectiveMoveFactor = (e.rootedTimer > 0) ? 0 : moveFactor;
+      const effectiveSpeed = e.speed * (e.shockMoveMult || 1.0);
+      e.x += Math.cos(e.bodyAngle) * effectiveSpeed * effectiveMoveFactor * dt;
+      e.y += Math.sin(e.bodyAngle) * effectiveSpeed * effectiveMoveFactor * dt;
+      e.treadPhase += effectiveSpeed * effectiveMoveFactor * 0.6 * dt;
 
         resolveTankObstacles(e, false);
 
@@ -5073,6 +5223,27 @@
             continue;
           }
 
+          // Trường lực: Vòng tròn xanh lam nhỏ chặn đòn kẻ thù & có 45% bật ngược lại
+          if (player.shieldTimer > 0 && dist(b.x, b.y, player.x, player.y) < player.radius + 18) {
+            if (Math.random() < 0.45) {
+              b.owner = 'PLAYER';
+              b.vx = -b.vx * 1.25;
+              b.vy = -b.vy * 1.25;
+              b.color = '#38bdf8';
+              b.life = 1.6;
+              spawnExplosion(b.x, b.y, '#38bdf8', 12);
+              spawnFloatingText(player.x, player.y - 34, '💠 PHẢN ĐÒN!', '#38bdf8');
+              sfx.parry();
+              triggerRumble(120, 0.5, 0.4, 3);
+            } else {
+              spawnExplosion(b.x, b.y, '#60a5fa', 10);
+              sfx.ricochet();
+              triggerRumble(90, 0.35, 0.25, 2);
+              bullets.splice(i, 1);
+            }
+            continue;
+          }
+
           // Kiểm tra Dash né đạn đúng lúc (Perfect Dash Dodge)
           if (player.jumpTimer <= 0 && player.dashTimer > 0 && dist(b.x, b.y, player.x, player.y) < player.radius + 14) {
             spawnExplosion(b.x, b.y, '#38bdf8', 14);
@@ -5265,6 +5436,69 @@
             ctx.fillStyle = '#7dd3fc';
             ctx.beginPath();
             ctx.arc(len / 2 + 11, ay, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        // 3. Gọi xe Humvee: Cuối phải thân xe có 2 đèn đỏ, mỗi khi spawn 1 chiếc thì đèn chuyển xanh
+        if (activeSkill === 'HUMVEE') {
+          const spawnedCount = isPlayer && tank === player ? humvees.length : 0;
+          const lightPositions = [
+            { lx: -len / 2 + 6, ly: wid / 2 - 6 },
+            { lx: -len / 2 + 14, ly: wid / 2 - 6 }
+          ];
+          lightPositions.forEach((pos, idx) => {
+            const isGreen = idx < spawnedCount;
+            ctx.fillStyle = isGreen ? '#22c55e' : '#ef4444';
+            ctx.shadowColor = isGreen ? '#22c55e' : '#ef4444';
+            ctx.shadowBlur = 6;
+            ctx.beginPath();
+            ctx.arc(pos.lx, pos.ly, 2.6, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.shadowBlur = 0;
+        }
+
+        // 4. Trường lực: 4 góc thân xe có 1 hình chữ nhật xanh lam nhỏ
+        if (activeSkill === 'SHIELD') {
+          ctx.fillStyle = '#38bdf8';
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 1;
+          const corners = [
+            [len / 2 - 7, -wid / 2 + 1],
+            [len / 2 - 7, wid / 2 - 6],
+            [-len / 2 + 1, -wid / 2 + 1],
+            [-len / 2 + 1, wid / 2 - 6]
+          ];
+          corners.forEach(([cx, cy]) => {
+            ctx.fillRect(cx, cy, 6, 5);
+            ctx.strokeRect(cx, cy, 6, 5);
+          });
+        }
+
+        // 5. Rải mìn: Sau thân xe có thùng rải mìn và phía trước có các răng dò mìn
+        if (activeSkill === 'MINE') {
+          // Thùng rải mìn phía sau thân xe
+          ctx.fillStyle = '#d97706';
+          ctx.strokeStyle = '#451a03';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(-len / 2 - 6, -13, 7, 26, 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Các răng dò mìn phía trước mũi xe
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 2;
+          [-12, -4, 4, 12].forEach((ty) => {
+            ctx.beginPath();
+            ctx.moveTo(len / 2, ty);
+            ctx.lineTo(len / 2 + 8, ty);
+            ctx.stroke();
+
+            ctx.fillStyle = '#f97316';
+            ctx.beginPath();
+            ctx.arc(len / 2 + 8, ty, 1.5, 0, Math.PI * 2);
             ctx.fill();
           });
         }
@@ -5887,17 +6121,37 @@
         ctx.restore();
       }
 
-      for (const tm of treadMarks) {
-        ctx.save();
-        ctx.translate(tm.x, tm.y);
-        ctx.rotate(tm.angle);
-        ctx.fillStyle = `rgba(15, 23, 42, ${Math.min(0.45, tm.life * 0.1)})`;
-        ctx.fillRect(-16, -22, 32, 6);
-        ctx.fillRect(-16, 16, 32, 6);
-        ctx.restore();
-      }
+    for (const tm of treadMarks) {
+      ctx.save();
+      ctx.translate(tm.x, tm.y);
+      ctx.rotate(tm.angle);
+      ctx.fillStyle = `rgba(15, 23, 42, ${Math.min(0.45, tm.life * 0.1)})`;
+      ctx.fillRect(-16, -22, 32, 6);
+      ctx.fillRect(-16, 16, 32, 6);
+      ctx.restore();
+    }
 
-      // Vẽ Vùng Lửa Cháy diện rộng trên mặt đất
+    // Vẽ Mìn mờ trên mặt đất
+    for (const m of mines) {
+      ctx.save();
+      ctx.translate(m.x, m.y);
+      ctx.globalAlpha = m.age >= 2.0 ? 0.42 : 0.28;
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = m.age >= 2.0 ? '#f97316' : '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, m.radius * 0.75, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = m.age >= 2.0 ? '#ef4444' : '#facc15';
+      ctx.beginPath();
+      ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Vẽ Vùng Lửa Cháy diện rộng trên mặt đất
       for (const fz of fireZones) {
         const alpha = Math.min(1, fz.life / 0.6);
         const flicker = Math.sin(performance.now() * 0.02 + fz.x) * 4;
@@ -6021,16 +6275,37 @@
         ctx.stroke();
         ctx.restore();
 
-        if (player.hasCiws && player.ciwsActiveTimer > 0) {
-          ctx.save();
-          ctx.strokeStyle = 'rgba(251, 191, 36, 0.25)';
-          ctx.setLineDash([10, 10]);
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(player.x, player.y, 230, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
+      if (player.hasCiws && player.ciwsActiveTimer > 0) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.25)';
+        ctx.setLineDash([10, 10]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(player.x, player.y, 230, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (player.shieldTimer > 0) {
+        ctx.save();
+        const pulseR = player.radius + 16 + Math.sin(performance.now() * 0.015) * 2;
+        const grad = ctx.createRadialGradient(player.x, player.y, player.radius, player.x, player.y, pulseR);
+        grad.addColorStop(0, 'rgba(56, 189, 248, 0.05)');
+        grad.addColorStop(1, 'rgba(56, 189, 248, 0.35)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(player.x, player.y, pulseR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(player.x, player.y, pulseR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
 
         const drawAllBullets = () => {
           for (const b of bullets) {
@@ -6637,6 +6912,12 @@
       } else if (player.specialSkill === 'HUMVEE' && humvees.length > 0) {
         cdSpecialEl.textContent = `XE (${humvees.length}/2)`;
         cdSpecialEl.className = 'font-tactical font-bold text-xs text-lime-300 my-0.5';
+      } else if (player.specialSkill === 'SHIELD' && player.shieldTimer > 0) {
+        cdSpecialEl.textContent = `KHIÊN (${player.shieldTimer.toFixed(1)}s)`;
+        cdSpecialEl.className = 'font-tactical font-bold text-xs text-blue-300 my-0.5 animate-pulse';
+      } else if (player.specialSkill === 'MINE' && mines.length > 0 && player.specialCooldown <= 0) {
+        cdSpecialEl.textContent = `SẴN SÀNG (${mines.length}/4)`;
+        cdSpecialEl.className = 'font-tactical font-bold text-xs text-orange-300 my-0.5';
       } else if (player.specialCooldown > 0) {
         cdSpecialEl.textContent = `${player.specialCooldown.toFixed(1)}s`;
         cdSpecialEl.className = 'font-tactical font-bold text-xs text-rose-400 my-0.5';
@@ -6752,6 +7033,7 @@
     document.getElementById('backToMenuBtn').addEventListener('click', () => {
       humvees = [];
       clones = [];
+      mines = [];
       gameOverModal.classList.add('hidden');
       hudOverlay.classList.add('hidden');
       mainMenuOverlay.classList.remove('hidden');
@@ -6784,6 +7066,8 @@
     document.getElementById('skillOptionCiws').addEventListener('click', () => selectLoadoutSkill('CIWS'));
     document.getElementById('skillOptionClone').addEventListener('click', () => selectLoadoutSkill('CLONE'));
     document.getElementById('skillOptionHumvee').addEventListener('click', () => selectLoadoutSkill('HUMVEE'));
+    document.getElementById('skillOptionShield').addEventListener('click', () => selectLoadoutSkill('SHIELD'));
+    document.getElementById('skillOptionMine').addEventListener('click', () => selectLoadoutSkill('MINE'));
 
     // Nút đổi nhanh đạn & kỹ năng trong khu Practice Armory
     document.getElementById('pracPrevSlot2').addEventListener('click', () => cycleLoadoutSlot(2, -1));
@@ -6830,7 +7114,8 @@
     document.getElementById('resumeFromSettingsBtn').addEventListener('click', closeSettings);
     document.getElementById('quitToMenuFromPauseBtn').addEventListener('click', () => {
       humvees = [];
-      clones = []; 
+      clones = [];
+      mines = [];
       settingsModal.classList.add('hidden');
       hudOverlay.classList.add('hidden');
       mainMenuOverlay.classList.remove('hidden');
