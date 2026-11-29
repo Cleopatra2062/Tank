@@ -153,7 +153,7 @@
   <!-- ========================================================= -->
   <!-- AUTHENTICATION OVERLAY (LOGIN & REGISTER)                 -->
   <!-- ========================================================= -->
-  <<!-- Ẩn mặc định màn hình đăng nhập -->
+  <!-- Ẩn mặc định màn hình đăng nhập -->
 <div id="authOverlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
     <div class="glass-panel max-w-md w-full rounded-3xl p-6 sm:p-8 shadow-2xl border border-emerald-500/30 relative overflow-hidden">
       <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-500 via-lime-400 to-emerald-600"></div>
@@ -562,88 +562,58 @@
           </div>
         </div>
 
-        <!-- RIGHT COLUMN (4 COLS): SPECIAL TACTICAL SKILL (3 OPTIONS) -->
-        <div class="lg:col-span-4 bg-slate-900/80 rounded-2xl p-4 border border-slate-800 flex flex-col justify-between">
+        <!-- RIGHT COLUMN (4 COLS): KỸ NĂNG BỔ TRỢ (1 HÀNG) & CHỌN THÂN XE TĂNG -->
+        <div class="lg:col-span-4 bg-slate-900/80 rounded-2xl p-4 border border-slate-800 flex flex-col justify-between gap-3">
+          
+          <!-- 1. CHỌN KỸ NĂNG BỔ TRỢ (1 HÀNG GIỐNG SLOT ĐẠN) -->
           <div>
-            <div class="flex items-center justify-between mb-2.5">
-              <h3 class="font-tactical font-bold text-base text-amber-300 uppercase">🛡 KỸ NĂNG BỔ TRỢ</h3>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-tactical font-bold text-sm text-amber-300 uppercase">🛡 KỸ NĂNG BỔ TRỢ</h3>
               <span class="ps-btn text-[10px]">Nút L2 / E</span>
             </div>
 
-            <!-- SKILL OPTION 1: SMOKE SCREEN -->
-            <div id="skillOptionSmoke" data-nav="loadout" data-type="loadout-skill" data-skill="SMOKE"
-              class="relative p-3 rounded-xl border transition cursor-pointer mb-2.5 bg-slate-950/90 border-slate-700 hover:border-emerald-400">
-              <div class="flex items-center justify-between mb-1">
-                <span class="font-tactical font-extrabold text-xs sm:text-sm text-emerald-300">💨 XẢ KHÓI ẨN THÂN</span>
-                <span id="badgeSkillSmoke" class="text-[10px] font-tactical px-2 py-0.5 rounded bg-slate-800 text-slate-400">CHƯA CHỌN</span>
+            <div id="loadoutSkillBox" data-nav="loadout" data-type="loadout-skill" class="relative p-3.5 rounded-xl bg-slate-950/90 border border-amber-500/40 transition">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-tactical font-bold text-[11px] text-amber-300 uppercase">KỸ NĂNG CHỦ ĐỘNG</span>
+                <span class="text-[10px] font-tactical text-slate-400">◀ / ▶ Đổi</span>
               </div>
-              <p class="text-[11px] text-slate-300 leading-snug">
-                Phóng màn khói ẩn thân <b>6.5s</b> (CD: <b>6.0s</b>). <span class="text-rose-300">Debuff: -5% tốc độ di chuyển.</span>
-              </p>
-            </div>
-
-            <!-- SKILL OPTION 2: ANTI-BULLET CIWS MACHINE GUN -->
-            <div id="skillOptionCiws" data-nav="loadout" data-type="loadout-skill" data-skill="CIWS"
-              class="relative p-3 rounded-xl border transition cursor-pointer mb-2.5 bg-slate-950/90 border-amber-400 shadow-[0_0_15px_rgba(251,191,36,0.2)]">
-              <div class="flex items-center justify-between mb-1">
-                <span class="font-tactical font-extrabold text-xs sm:text-sm text-amber-300">🔫 SÚNG MÁY CHỐNG ĐẠN</span>
-                <span id="badgeSkillCiws" class="text-[10px] font-tactical px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-bold">ĐANG TRANG BỊ</span>
+              <div class="flex items-center justify-between gap-2">
+                <button id="prevSkillBtn" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold cursor-pointer">◀</button>
+                <div class="text-center flex-1">
+                  <div id="loadoutSkillTitle" class="font-tactical font-extrabold text-sm text-cyan-300">👥 PHÂN THÂN (CLONE)</div>
+                  <div id="loadoutSkillDesc" class="text-[11px] text-slate-400 mt-0.5 leading-snug">Tách 1 mảnh Giáp thành bóng dụ địch, chịu 3 phát đạn.</div>
+                </div>
+                <button id="nextSkillBtn" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold cursor-pointer">▶</button>
               </div>
-              <p class="text-[11px] text-slate-300 leading-snug">
-                Bắn hạ tối đa <b>2 viên đạn địch</b> (CD: <b>7.5s</b>). <span class="text-rose-300">Debuff: Mỗi viên bắn hạ giảm 20% Lõi Quá Tải.</span>
-              </p>
-            </div>
-
-            <!-- SKILL OPTION 3: DECOY CLONE -->
-            <div id="skillOptionClone" data-nav="loadout" data-type="loadout-skill" data-skill="CLONE"
-              class="relative p-3 rounded-xl border transition cursor-pointer mb-2.5 bg-slate-950/90 border-slate-700 hover:border-cyan-400">
-              <div class="flex items-center justify-between mb-1">
-                <span class="font-tactical font-extrabold text-xs sm:text-sm text-cyan-300">👥 PHÂN THÂN (CLONE)</span>
-                <span id="badgeSkillClone" class="text-[10px] font-tactical px-2 py-0.5 rounded bg-slate-800 text-slate-400">CHƯA CHỌN</span>
-              </div>
-              <p class="text-[11px] text-slate-300 leading-snug">
-                Tách <b>1 mảnh Giáp</b> biến thành bóng xe tăng dụ địch, chịu tối đa <b>3 phát đạn</b> (CD: <b>8.0s</b>).
-              </p>
-            </div>
-
-            <!-- SKILL OPTION 4: SPAWN HUMVEE -->
-            <div id="skillOptionHumvee" data-nav="loadout" data-type="loadout-skill" data-skill="HUMVEE"
-              class="relative p-3 rounded-xl border transition cursor-pointer mb-2.5 bg-slate-950/90 border-slate-700 hover:border-lime-400">
-              <div class="flex items-center justify-between mb-1">
-                <span class="font-tactical font-extrabold text-xs sm:text-sm text-lime-300">🚙 GỌI XE HUMVEE</span>
-                <span id="badgeSkillHumvee" class="text-[10px] font-tactical px-2 py-0.5 rounded bg-slate-800 text-slate-400">CHƯA CHỌN</span>
-              </div>
-              <p class="text-[11px] text-slate-300 leading-snug">
-                Triệu hồi <b>1 Humvee</b> (tối đa <b>2</b>, 3 HP, CD: <b>9.0s</b>). <span class="text-rose-300">Debuff: Mất 1 máu xe tăng; khóa gọi nếu tổng máu ≤ 2.</span>
-              </p>
-            </div>
-
-            <!-- SKILL OPTION 5: FORCE FIELD SHIELD -->
-            <div id="skillOptionShield" data-nav="loadout" data-type="loadout-skill" data-skill="SHIELD"
-              class="relative p-3 rounded-xl border transition cursor-pointer mb-2.5 bg-slate-950/90 border-slate-700 hover:border-blue-400">
-              <div class="flex items-center justify-between mb-1">
-                <span class="font-tactical font-extrabold text-xs sm:text-sm text-blue-300">💠 TRƯỜNG LỰC</span>
-                <span id="badgeSkillShield" class="text-[10px] font-tactical px-2 py-0.5 rounded bg-slate-800 text-slate-400">CHƯA CHỌN</span>
-              </div>
-              <p class="text-[11px] text-slate-300 leading-snug">
-                Tạo vòng khiên xanh lam <b>4.5s</b> chặn đạn địch & <b>45% bật ngược</b> (CD: <b>8.5s</b>). <span class="text-rose-300">Debuff: Tốn 1 mảnh Giáp & giảm 25% sát thương khi bật.</span>
-              </p>
-            </div>
-
-            <!-- SKILL OPTION 6: MINE LAYER -->
-            <div id="skillOptionMine" data-nav="loadout" data-type="loadout-skill" data-skill="MINE"
-              class="relative p-3 rounded-xl border transition cursor-pointer bg-slate-950/90 border-slate-700 hover:border-orange-400">
-              <div class="flex items-center justify-between mb-1">
-                <span class="font-tactical font-extrabold text-xs sm:text-sm text-orange-300">💣 RẢI MÌN</span>
-                <span id="badgeSkillMine" class="text-[10px] font-tactical px-2 py-0.5 rounded bg-slate-800 text-slate-400">CHƯA CHỌN</span>
-              </div>
-              <p class="text-[11px] text-slate-300 leading-snug">
-                Thả mìn mờ phía sau xe (tối đa <b>4 quả</b>, CD: <b>5.0s</b>), trói chân địch <b>2.2s</b>. <span class="text-rose-300">Debuff: Sau 2s người chơi đạp phải bị -30% tốc, dash ngắn & khóa nhảy 1.75s.</span>
-              </p>
             </div>
           </div>
 
-          <div class="mt-3 pt-2.5 border-t border-slate-800/80 text-[11px] text-slate-400 font-tactical flex items-center justify-between">
+          <!-- 2. THÊM MỚI: CHỌN LOẠI THÂN XE TĂNG (HULL CHASSIS) -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-tactical font-bold text-sm text-emerald-400 uppercase">🚜 KHUNG THÂN XE TĂNG</h3>
+              <span class="text-[10px] font-tactical px-2 py-0.5 rounded bg-slate-800 text-slate-300">CHASSIS</span>
+            </div>
+
+            <div id="loadoutHullBox" data-nav="loadout" data-type="loadout-hull" class="relative p-3.5 rounded-xl bg-slate-950/90 border border-emerald-500/40 transition">
+              <div class="flex items-center justify-between mb-1.5">
+                <span id="loadoutHullTag" class="font-tactical font-bold text-[11px] text-emerald-300 uppercase">GIÁP HẠNG NẶNG</span>
+                <span class="text-[10px] font-tactical text-slate-400">◀ / ▶ Đổi</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <button id="prevHullBtn" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold cursor-pointer">◀</button>
+                <div class="text-center flex-1">
+                  <div id="loadoutHullTitle" class="font-tactical font-extrabold text-sm text-emerald-400">THÂN TIÊU CHUẨN (MK-IV)</div>
+                  <div id="loadoutHullDesc" class="text-[11px] text-slate-300 mt-0.5 leading-snug">
+                    Giáp trước, trái, phải <b>2 lớp</b>; sau 1 lớp. Bánh xích liền khối.
+                  </div>
+                </div>
+                <button id="nextHullBtn" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold cursor-pointer">▶</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-800/80 text-[11px] text-slate-400 font-tactical flex items-center justify-between">
             <span>Trạng thái:</span>
             <span class="text-emerald-400 font-bold">✓ SẴN SÀNG XUẤT KÍCH</span>
           </div>
@@ -1278,11 +1248,71 @@
 
     const SPECIAL_AMMO_KEYS = ['EXPLOSIVE', 'JAMMER', 'RICOCHET', 'EMP', 'SCATTER', 'INCENDIARY', 'LIGHTNING', 'LASER', 'HOMING'];
     const SKILL_KEYS = ['SMOKE', 'CIWS', 'CLONE', 'HUMVEE', 'SHIELD', 'MINE'];
+    const HULL_KEYS = ['STANDARD', 'MOBILITY'];
+
+    const SKILL_CATALOG = {
+      SMOKE: {
+        name: '💨 XẢ KHÓI ẨN THÂN',
+        color: '#6ee7b7',
+        desc: 'Phóng khói ẩn thân 6.5s (CD: 6s). Debuff: -5% tốc chạy.'
+      },
+      CIWS: {
+        name: '🔫 SÚNG MÁY CHỐNG ĐẠN',
+        color: '#fcd34d',
+        desc: 'Bắn hạ tối đa 2 đạn địch (CD: 7.5s). Debuff: -20% Overdrive/viên.'
+      },
+      CLONE: {
+        name: '👥 PHÂN THÂN (CLONE)',
+        color: '#67e8f9',
+        desc: 'Tách 1 mảnh Giáp thành bóng dụ địch, chịu 3 phát đạn (CD: 8s).'
+      },
+      HUMVEE: {
+        name: '🚙 GỌI XE HUMVEE',
+        color: '#bef264',
+        desc: 'Gọi tối đa 2 Humvee (3 HP, CD: 9s). Debuff: -1 máu xe tăng.'
+      },
+      SHIELD: {
+        name: '💠 TRƯỜNG LỰC',
+        color: '#93c5fd',
+        desc: 'Khiên xanh 4.5s chặn & 45% phản đạn. Debuff: -1 Giáp, -25% DMG.'
+      },
+      MINE: {
+        name: '💣 RẢI MÌN',
+        color: '#fdba74',
+        desc: 'Thả mìn trói chân địch 2.2s. Debuff: Sau 2s tự đạp bị làm chậm.'
+      }
+    };
+
+    const HULL_CATALOG = {
+      STANDARD: {
+        id: 'STANDARD',
+        tag: 'GIÁP HẠNG NẶNG (2 LỚP)',
+        name: 'THÂN TIÊU CHUẨN (MK-IV)',
+        color: '#4ade80',
+        moveSpeedMult: 1.0,
+        bodyTurnMult: 1.0,
+        turretTurnMult: 1.0,
+        armorConfig: { front: 2, left: 2, right: 2, back: 1, core: 1 },
+        desc: 'Giáp trước, trái, phải 2 lớp; sau 1 lớp. Bánh xích liền khối chuẩn.'
+      },
+      MOBILITY: {
+        id: 'MOBILITY',
+        tag: 'CƠ ĐỘNG CAO (+30% TỐC)',
+        name: 'THÂN CƠ ĐỘNG (STRIKER-X)',
+        color: '#38bdf8',
+        moveSpeedMult: 1.30,   // Buff: +30% tốc độ di chuyển
+        bodyTurnMult: 1.25,    // Buff: +25% tốc độ xoay thân xe
+        turretTurnMult: 1.25,  // Buff: +25% tốc độ xoay nòng pháo
+        armorConfig: { front: 1, left: 1, right: 1, back: 1, core: 1 },
+        desc: 'Giáp 1 lớp quanh xe. Buff: +30% tốc chạy, +25% xoay xe & nòng pháo.'
+      }
+    };
 
     const playerLoadout = {
       slot2: 'EXPLOSIVE',
       slot3: 'JAMMER',
-      specialSkill: 'CLONE' // 'SMOKE' | 'CIWS' | 'CLONE'
+      specialSkill: 'CLONE',
+      hullType: 'STANDARD' // 'STANDARD' | 'MOBILITY'
     };
 
     let loadoutPreviewAngle = -Math.PI / 4;
@@ -1310,70 +1340,27 @@
       document.getElementById('loadoutCenterPreviewText').textContent =
         `[1] Thường • [2] ${s2.short} • [3] ${s3.short}`;
 
-      const skillConfigs = [
-        {
-          key: 'SMOKE',
-          card: document.getElementById('skillOptionSmoke'),
-          badge: document.getElementById('badgeSkillSmoke'),
-          activeBorder: 'border-emerald-400 shadow-[0_0_15px_rgba(52,211,153,0.25)]',
-          badgeBg: 'bg-emerald-400 text-slate-950 font-bold',
-          hoverBorder: 'hover:border-emerald-400'
-        },
-        {
-          key: 'CIWS',
-          card: document.getElementById('skillOptionCiws'),
-          badge: document.getElementById('badgeSkillCiws'),
-          activeBorder: 'border-amber-400 shadow-[0_0_15px_rgba(251,191,36,0.25)]',
-          badgeBg: 'bg-amber-400 text-slate-950 font-bold',
-          hoverBorder: 'hover:border-amber-400'
-        },
-        {
-          key: 'CLONE',
-          card: document.getElementById('skillOptionClone'),
-          badge: document.getElementById('badgeSkillClone'),
-          activeBorder: 'border-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.25)]',
-          badgeBg: 'bg-cyan-400 text-slate-950 font-bold',
-          hoverBorder: 'hover:border-cyan-400'
-        },
-        {
-          key: 'HUMVEE',
-          card: document.getElementById('skillOptionHumvee'),
-          badge: document.getElementById('badgeSkillHumvee'),
-          activeBorder: 'border-lime-400 shadow-[0_0_15px_rgba(163,230,53,0.25)]',
-          badgeBg: 'bg-lime-400 text-slate-950 font-bold',
-          hoverBorder: 'hover:border-lime-400'
-        },
-        {
-          key: 'SHIELD',
-          card: document.getElementById('skillOptionShield'),
-          badge: document.getElementById('badgeSkillShield'),
-          activeBorder: 'border-blue-400 shadow-[0_0_15px_rgba(96,165,250,0.25)]',
-          badgeBg: 'bg-blue-400 text-slate-950 font-bold',
-          hoverBorder: 'hover:border-blue-400'
-        },
-        {
-          key: 'MINE',
-          card: document.getElementById('skillOptionMine'),
-          badge: document.getElementById('badgeSkillMine'),
-          activeBorder: 'border-orange-400 shadow-[0_0_15px_rgba(251,146,60,0.25)]',
-          badgeBg: 'bg-orange-400 text-slate-950 font-bold',
-          hoverBorder: 'hover:border-orange-400'
-        }
-      ];
+      // Cập nhật hiển thị 1 hàng cho Kỹ năng bổ trợ
+      const sk = SKILL_CATALOG[playerLoadout.specialSkill];
+      const skillTitleEl = document.getElementById('loadoutSkillTitle');
+      const skillDescEl = document.getElementById('loadoutSkillDesc');
+      if (skillTitleEl && skillDescEl && sk) {
+        skillTitleEl.textContent = sk.name;
+        skillTitleEl.style.color = sk.color;
+        skillDescEl.textContent = sk.desc;
+      }
 
-      skillConfigs.forEach((cfg, index) => {
-        const isSelected = playerLoadout.specialSkill === cfg.key;
-        const mbClass = index < skillConfigs.length - 1 ? 'mb-2.5 ' : '';
-        if (isSelected) {
-          cfg.card.className = `relative p-3 rounded-xl border transition cursor-pointer ${mbClass}bg-slate-950/90 ${cfg.activeBorder}`;
-          cfg.badge.className = `text-[10px] font-tactical px-2 py-0.5 rounded ${cfg.badgeBg}`;
-          cfg.badge.textContent = 'ĐANG TRANG BỊ';
-        } else {
-          cfg.card.className = `relative p-3 rounded-xl border transition cursor-pointer ${mbClass}bg-slate-950/90 border-slate-700 ${cfg.hoverBorder}`;
-          cfg.badge.className = 'text-[10px] font-tactical px-2 py-0.5 rounded bg-slate-800 text-slate-400';
-          cfg.badge.textContent = 'CHƯA CHỌN';
-        }
-      });
+      // Cập nhật hiển thị 1 hàng cho Khung thân xe tăng
+      const hull = HULL_CATALOG[playerLoadout.hullType];
+      const hullTagEl = document.getElementById('loadoutHullTag');
+      const hullTitleEl = document.getElementById('loadoutHullTitle');
+      const hullDescEl = document.getElementById('loadoutHullDesc');
+      if (hullTitleEl && hullDescEl && hull) {
+        hullTagEl.textContent = hull.tag;
+        hullTitleEl.textContent = hull.name;
+        hullTitleEl.style.color = hull.color;
+        hullDescEl.textContent = hull.desc;
+      }
 
       document.getElementById('menuLoadoutAmmoSummary').textContent =
         `Slot 2: ${s2.short} • Slot 3: ${s3.short}`;
@@ -1457,6 +1444,15 @@
       syncPracticeArmoryState();
     }
 
+    function cycleLoadoutHull(dir) {
+      const idx = HULL_KEYS.indexOf(playerLoadout.hullType);
+      const nextHull = HULL_KEYS[(idx + dir + HULL_KEYS.length) % HULL_KEYS.length];
+      playerLoadout.hullType = nextHull;
+      sfx.uiConfirm();
+      triggerRumble(85, 0.35, 0.25, 2);
+      updateLoadoutUI();
+      refreshUIFocus();
+    }
 
     function renderLoadoutTankPreview(dt) {
       if (loadoutModal.classList.contains('hidden')) return;
@@ -2292,6 +2288,8 @@
         const idx = SKILL_KEYS.indexOf(playerLoadout.specialSkill);
         const nextSkill = SKILL_KEYS[(idx + dir + SKILL_KEYS.length) % SKILL_KEYS.length];
         selectLoadoutSkill(nextSkill);
+      } else if (type === 'loadout-hull') {
+        cycleLoadoutHull(dir);
       } else if (type === 'toggle-move-mode') {
         setMovementMode(settings.movementMode === 'NORMAL' ? 'BABY' : 'NORMAL', true);
       } else if (type === 'toggle-mode') {
@@ -2335,7 +2333,12 @@
         return;
       }
       if (type === 'loadout-skill') {
-        selectLoadoutSkill(activeEl.dataset.skill);
+        const idx = SKILL_KEYS.indexOf(playerLoadout.specialSkill);
+        selectLoadoutSkill(SKILL_KEYS[(idx + 1) % SKILL_KEYS.length]);
+        return;
+      }
+      if (type === 'loadout-hull') {
+        cycleLoadoutHull(1);
         return;
       }
       if (type === 'toggle-move-mode') {
@@ -2712,15 +2715,16 @@
         vy: 0,
         leftTreadPhase: 0,
         rightTreadPhase: 0,
+        hullType: playerLoadout.hullType,
         hp: 5,
         maxHp: 5,
-        armor: 5,
-        maxArmor: 5,
+        armor: playerLoadout.hullType === 'STANDARD' ? 8 : 5,
+        maxArmor: playerLoadout.hullType === 'STANDARD' ? 8 : 5,
         sections: {
-          front: { hp: 1, armor: 1, flash: 0 },
+          front: { hp: 1, armor: playerLoadout.hullType === 'STANDARD' ? 2 : 1, flash: 0 },
           back:  { hp: 1, armor: 1, flash: 0 },
-          left:  { hp: 1, armor: 1, flash: 0 },
-          right: { hp: 1, armor: 1, flash: 0 },
+          left:  { hp: 1, armor: playerLoadout.hullType === 'STANDARD' ? 2 : 1, flash: 0 },
+          right: { hp: 1, armor: playerLoadout.hullType === 'STANDARD' ? 2 : 1, flash: 0 },
           core:  { hp: 1, armor: 1, flash: 0 }
         },
         ammo: 5,
@@ -4065,12 +4069,16 @@
       }
 
       const curSpec = getCurrentPlayerAmmoSpec();
+      const hullSpec = HULL_CATALOG[player.hullType] || HULL_CATALOG.STANDARD;
+
       // Debuff kỹ năng Xả Khói (-5%) và Debuff đạp phải mìn (-30%)
       const smokeMult = player.specialSkill === 'SMOKE' ? 0.95 : 1.0;
       const mineSlowMult = (player.mineSlowTimer || 0) > 0 ? 0.70 : 1.0;
       const skillSpeedMult = smokeMult * mineSlowMult;
-      const totalMoveMult = (curSpec.moveSpeedMult || 1.0) * skillSpeedMult;
-      const totalTurnMult = curSpec.turnRateMult || 1.0;
+
+      const totalMoveMult = (curSpec.moveSpeedMult || 1.0) * hullSpec.moveSpeedMult * skillSpeedMult;
+      const totalBodyTurnMult = (curSpec.turnRateMult || 1.0) * hullSpec.bodyTurnMult;
+      const totalTurretTurnMult = (curSpec.turnRateMult || 1.0) * hullSpec.turretTurnMult;
 
       let vx = 0;
       let vy = 0;
@@ -4084,7 +4092,7 @@
           const targetBodyAngle = Math.atan2(moveY, steerX);
           const diff = normalizeAngle(targetBodyAngle - player.bodyAngle);
           const prevBody = player.bodyAngle;
-          const babyTurnRate = 12 * totalTurnMult;
+          const babyTurnRate = 12 * totalBodyTurnMult;
           player.bodyAngle = normalizeAngle(player.bodyAngle + clamp(diff, -babyTurnRate * dt, babyTurnRate * dt));
           angularDelta = normalizeAngle(player.bodyAngle - prevBody);
 
@@ -4115,7 +4123,7 @@
         const rawLinear = (leftTread + rightTread) * 0.5;
         const speedMultiplier = (rawLinear < 0 ? 1.15 : 1.0) * totalMoveMult;
         const linearSpeed = rawLinear * 235 * speedMultiplier;
-        const angularSpeed = ((leftTread - rightTread) * 0.5) * 3.2 * totalTurnMult;
+        const angularSpeed = ((leftTread - rightTread) * 0.5) * 3.2 * totalBodyTurnMult;
 
         angularDelta = angularSpeed * dt;
         player.bodyAngle = normalizeAngle(player.bodyAngle + angularDelta);
@@ -4137,7 +4145,7 @@
       if (lockedTarget) {
         const targetAngle = Math.atan2(lockedTarget.y - player.y, lockedTarget.x - player.x);
         const diff = normalizeAngle(targetAngle - player.turretAngle);
-        const lockTurnRate = (player.overdriveTimer > 0 ? 18 : 14) * totalTurnMult;
+        const lockTurnRate = (player.overdriveTimer > 0 ? 18 : 14) * totalTurretTurnMult;
         player.turretAngle = normalizeAngle(player.turretAngle + clamp(diff, -lockTurnRate * dt, lockTurnRate * dt));
 
         if (settings.inputMode === 'CONSOLE' && Math.abs(aimX) > 0.55 && rightStickSwitchCooldown <= 0) {
@@ -4148,7 +4156,7 @@
         if (aimX !== 0 || aimY !== 0) {
           const targetAngle = Math.atan2(aimY, aimX);
           const diff = normalizeAngle(targetAngle - player.turretAngle);
-          const turnRate = (player.overdriveTimer > 0 ? 14 : 9.5) * totalTurnMult;
+          const turnRate = (player.overdriveTimer > 0 ? 14 : 9.5) * totalTurretTurnMult;
           player.turretAngle = normalizeAngle(player.turretAngle + clamp(diff, -turnRate * dt, turnRate * dt));
         } else {
           player.turretAngle = normalizeAngle(player.turretAngle + angularDelta * 0.65);
@@ -4212,8 +4220,9 @@
       let left = count;
       for (const k of order) {
         if (left <= 0) break;
-        if (type === 'ARMOR' && player.sections[k].armor < 1) {
-          player.sections[k].armor = 1;
+        const maxPartArmor = (HULL_CATALOG[player.hullType]?.armorConfig[k]) || 1;
+        if (type === 'ARMOR' && player.sections[k].armor < maxPartArmor) {
+          player.sections[k].armor += 1;
           left--;
         } else if (type === 'HP' && player.sections[k].hp < 1) {
           player.sections[k].hp = 1;
@@ -4271,8 +4280,9 @@
       } else {
         targetPart.flash = 0.45;
         if (targetPart.armor > 0) {
-          targetPart.armor = 0;
-          showToast(`🛡 VỠ GIÁP ${dirLabels[dirKey]}!`, 1200);
+          targetPart.armor -= 1;
+          const remainMsg = targetPart.armor > 0 ? ` (CÒN ${targetPart.armor} LỚP)` : ' (HẾT GIÁP)';
+          showToast(`🛡 VỠ 1 LỚP GIÁP ${dirLabels[dirKey]}${remainMsg}!`, 1200);
         } else if (targetPart.hp > 0) {
           targetPart.hp = 0;
           showToast(`💔 HỎNG THÂN ${dirLabels[dirKey]}! (THÊM 1 PHÁT SẼ XUYÊN LÕI)`, 1500);
@@ -4425,16 +4435,16 @@
           h.turretAngle = h.bodyAngle;
         }
 
-      // Xóa Humvee nếu hết 3 máu
-      if (h.hp <= 0) {
-        spawnExplosion(h.x, h.y, '#a3e635', 22);
-        sfx.explosion();
-        humvees.splice(hi, 1);
-        if (humvees.length === 0) {
-          restoreHumveeHpDebuff();
+        // Xóa Humvee nếu hết 3 máu
+        if (h.hp <= 0) {
+          spawnExplosion(h.x, h.y, '#a3e635', 22);
+          sfx.explosion();
+         humvees.splice(hi, 1);
+          if (humvees.length === 0) {
+            restoreHumveeHpDebuff();
+          }
         }
       }
-    }
 
     // --- UPDATE MINES (RẢI MÌN) ---
     for (let mi = mines.length - 1; mi >= 0; mi--) {
@@ -5351,23 +5361,48 @@
       const len = tank.height;
       const wid = tank.width;
 
+      const currentHull = isPlayer ? (tank.hullType || playerLoadout.hullType) : 'STANDARD';
+
       ctx.fillStyle = isClone ? '#083344' : '#1e293b';
       ctx.strokeStyle = isClone ? '#22d3ee' : '#0f172a';
       ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(-len / 2 - 2, -wid / 2 - 4, len + 4, 9, 3);
-      ctx.roundRect(-len / 2 - 2, wid / 2 - 5, len + 4, 9, 3);
-      ctx.fill();
-      ctx.stroke();
 
-      ctx.fillStyle = isClone ? '#67e8f9' : '#475569';
-      const lPhase = ((isPlayer && !isClone ? tank.leftTreadPhase : tank.treadPhase) % 10 + 10) % 10;
-      const rPhase = ((isPlayer && !isClone ? tank.rightTreadPhase : tank.treadPhase) % 10 + 10) % 10;
-      for (let x = -len / 2 + lPhase; x < len / 2; x += 10) {
-        ctx.fillRect(x, -wid / 2 - 3, 4, 7);
-      }
-      for (let x = -len / 2 + rPhase; x < len / 2; x += 10) {
-        ctx.fillRect(x, wid / 2 - 4, 4, 7);
+      if (currentHull === 'MOBILITY') {
+        // THÂN CƠ ĐỘNG: 4 cụm bánh xích ngắn tách rời ở 4 góc + thân hơi vuông gọn (giống hình 2)
+        const podLen = 18;
+        const podWid = 9;
+        const pods = [
+          [len / 2 - podLen + 3, -wid / 2 - 5],  // Trước trái
+          [-len / 2 - 3, -wid / 2 - 5],          // Sau trái
+          [len / 2 - podLen + 3, wid / 2 - 4],   // Trước phải
+          [-len / 2 - 3, wid / 2 - 4]            // Sau phải
+        ];
+        ctx.beginPath();
+        pods.forEach(([px, py]) => ctx.roundRect(px, py, podLen, podWid, 3));
+        ctx.fill();
+        ctx.stroke();
+
+        // Thanh trục nối bánh với thân
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(-len / 2 + 4, -wid / 2 - 1, 6, wid + 2);
+        ctx.fillRect(len / 2 - 10, -wid / 2 - 1, 6, wid + 2);
+      } else {
+        // THÂN THƯỜNG: 2 dải bánh xích dài liền khối ôm dọc thân (giống hình 1)
+        ctx.beginPath();
+        ctx.roundRect(-len / 2 - 2, -wid / 2 - 4, len + 4, 9, 3);
+        ctx.roundRect(-len / 2 - 2, wid / 2 - 5, len + 4, 9, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isClone ? '#67e8f9' : '#475569';
+        const lPhase = ((isPlayer && !isClone ? tank.leftTreadPhase : tank.treadPhase) % 10 + 10) % 10;
+        const rPhase = ((isPlayer && !isClone ? tank.rightTreadPhase : tank.treadPhase) % 10 + 10) % 10;
+        for (let x = -len / 2 + lPhase; x < len / 2; x += 10) {
+          ctx.fillRect(x, -wid / 2 - 3, 4, 7);
+        }
+        for (let x = -len / 2 + rPhase; x < len / 2; x += 10) {
+          ctx.fillRect(x, wid / 2 - 4, 4, 7);
+        }
       }
 
       const hullGrad = ctx.createLinearGradient(-len / 2, 0, len / 2, 0);
@@ -6664,31 +6699,40 @@
       hudTankCtx.roundRect(-len / 2, -wid / 2 + 2, len, wid - 4, 6);
       hudTankCtx.fill();
 
-      // 1. LỚP GIÁP XANH BIỂN BỌC 4 PHÍA BÊN NGOÀI (ARMOR LAYER)
-      const drawArmorEdge = (part, x1, y1, x2, y2) => {
+      // 1. LỚP GIÁP XANH BIỂN BỌC 4 PHÍA BÊN NGOÀI (HỖ TRỢ 1 HOẶC 2 LỚP)
+      const drawArmorEdge = (part, maxLayers, x1, y1, x2, y2, nx, ny) => {
         hudTankCtx.save();
         hudTankCtx.lineCap = 'round';
-        if (part.armor > 0) {
-          hudTankCtx.strokeStyle = part.flash > 0 ? '#ffffff' : '#38bdf8';
-          hudTankCtx.shadowColor = '#38bdf8';
-          hudTankCtx.shadowBlur = 8;
-          hudTankCtx.lineWidth = 4.5;
-        } else {
-          hudTankCtx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
-          hudTankCtx.lineWidth = 2;
+
+        for (let layer = 0; layer < maxLayers; layer++) {
+          const offset = layer * 5; // Lớp 2 nằm cách lớp 1 ra ngoài 5px
+          const hasThisLayer = part.armor > layer;
+
+          if (hasThisLayer) {
+            hudTankCtx.strokeStyle = part.flash > 0 ? '#ffffff' : (layer === 1 ? '#7dd3fc' : '#38bdf8');
+            hudTankCtx.shadowColor = '#38bdf8';
+            hudTankCtx.shadowBlur = 6;
+            hudTankCtx.lineWidth = 3.2;
+          } else {
+            hudTankCtx.shadowBlur = 0;
+            hudTankCtx.strokeStyle = 'rgba(51, 65, 85, 0.3)';
+            hudTankCtx.lineWidth = 1.8;
+          }
+
+          hudTankCtx.beginPath();
+          hudTankCtx.moveTo(x1 + nx * offset, y1 + ny * offset);
+          hudTankCtx.lineTo(x2 + nx * offset, y2 + ny * offset);
+          hudTankCtx.stroke();
         }
-        hudTankCtx.beginPath();
-        hudTankCtx.moveTo(x1, y1);
-        hudTankCtx.lineTo(x2, y2);
-        hudTankCtx.stroke();
         hudTankCtx.restore();
       };
 
-      // Trước (+X), Sau (-X), Trái (-Y), Phải (+Y)
-      drawArmorEdge(sec.front, len / 2 + 4, -wid / 2 + 5, len / 2 + 4, wid / 2 - 5);
-      drawArmorEdge(sec.back, -len / 2 - 4, -wid / 2 + 5, -len / 2 - 4, wid / 2 - 5);
-      drawArmorEdge(sec.left, -len / 2 + 5, -wid / 2 - 6, len / 2 - 5, -wid / 2 - 6);
-      drawArmorEdge(sec.right, -len / 2 + 5, wid / 2 + 6, len / 2 - 5, wid / 2 + 6);
+      const isStd = player.hullType === 'STANDARD';
+      // Trước (+X), Sau (-X), Trái (-Y), Phải (+Y) kèm vector pháp tuyến (nx, ny)
+      drawArmorEdge(sec.front, isStd ? 2 : 1, len / 2 + 4, -wid / 2 + 5, len / 2 + 4, wid / 2 - 5, 1, 0);
+      drawArmorEdge(sec.back, 1, -len / 2 - 4, -wid / 2 + 5, -len / 2 - 4, wid / 2 - 5, -1, 0);
+      drawArmorEdge(sec.left, isStd ? 2 : 1, -len / 2 + 5, -wid / 2 - 6, len / 2 - 5, -wid / 2 - 6, 0, -1);
+      drawArmorEdge(sec.right, isStd ? 2 : 1, -len / 2 + 5, wid / 2 + 6, len / 2 - 5, wid / 2 + 6, 0, 1);
 
       // 2. 4 MẢNH THÂN XE TƯƠNG ỨNG 4 MÁU (XANH LÁ)
       const drawHullSector = (part, pts) => {
@@ -7062,12 +7106,16 @@
     document.getElementById('nextSlot2Btn').addEventListener('click', () => cycleLoadoutSlot(2, 1));
     document.getElementById('prevSlot3Btn').addEventListener('click', () => cycleLoadoutSlot(3, -1));
     document.getElementById('nextSlot3Btn').addEventListener('click', () => cycleLoadoutSlot(3, 1));
-    document.getElementById('skillOptionSmoke').addEventListener('click', () => selectLoadoutSkill('SMOKE'));
-    document.getElementById('skillOptionCiws').addEventListener('click', () => selectLoadoutSkill('CIWS'));
-    document.getElementById('skillOptionClone').addEventListener('click', () => selectLoadoutSkill('CLONE'));
-    document.getElementById('skillOptionHumvee').addEventListener('click', () => selectLoadoutSkill('HUMVEE'));
-    document.getElementById('skillOptionShield').addEventListener('click', () => selectLoadoutSkill('SHIELD'));
-    document.getElementById('skillOptionMine').addEventListener('click', () => selectLoadoutSkill('MINE'));
+    document.getElementById('prevSkillBtn').addEventListener('click', () => {
+      const idx = SKILL_KEYS.indexOf(playerLoadout.specialSkill);
+      selectLoadoutSkill(SKILL_KEYS[(idx - 1 + SKILL_KEYS.length) % SKILL_KEYS.length]);
+    });
+    document.getElementById('nextSkillBtn').addEventListener('click', () => {
+      const idx = SKILL_KEYS.indexOf(playerLoadout.specialSkill);
+      selectLoadoutSkill(SKILL_KEYS[(idx + 1) % SKILL_KEYS.length]);
+    });
+    document.getElementById('prevHullBtn').addEventListener('click', () => cycleLoadoutHull(-1));
+    document.getElementById('nextHullBtn').addEventListener('click', () => cycleLoadoutHull(1));
 
     // Nút đổi nhanh đạn & kỹ năng trong khu Practice Armory
     document.getElementById('pracPrevSlot2').addEventListener('click', () => cycleLoadoutSlot(2, -1));
