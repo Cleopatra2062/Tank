@@ -1502,7 +1502,7 @@
         turretAngle: loadoutPreviewAngle + Math.sin(loadoutPreviewAngle * 2) * 0.25,
         width: 44,
         height: 54,
-        radius: 26,
+        radius: playerLoadout.hullType === 'MOBILITY' ? 23.4 : 26, // Thu nhỏ hitbox 10% cho thân cơ động
         leftTreadPhase: performance.now() * 0.04,
         rightTreadPhase: performance.now() * 0.04,
         jumpTimer: 0,
@@ -5358,24 +5358,24 @@
       ctx.save();
       ctx.rotate(tank.bodyAngle);
 
-      const len = tank.height;
-      const wid = tank.width;
-
       const currentHull = isPlayer ? (tank.hullType || playerLoadout.hullType) : 'STANDARD';
+      const hullScale = currentHull === 'MOBILITY' ? 0.9 : 1.0; // Thân cơ động nhỏ lại 10%
+      const len = tank.height * hullScale;
+      const wid = tank.width * hullScale;
 
       ctx.fillStyle = isClone ? '#083344' : '#1e293b';
       ctx.strokeStyle = isClone ? '#22d3ee' : '#0f172a';
       ctx.lineWidth = 2;
 
       if (currentHull === 'MOBILITY') {
-        // THÂN CƠ ĐỘNG: 4 cụm bánh xích ngắn tách rời ở 4 góc + thân hơi vuông gọn (giống hình 2)
-        const podLen = 18;
+        // THÂN CƠ ĐỘNG: Thân gọn hơn 10% + 4 cụm bánh xích kéo dài ra phía trước/sau
+        const podLen = 25; // Kéo dài cụm bánh xe (cũ: 18)
         const podWid = 9;
         const pods = [
-          [len / 2 - podLen + 3, -wid / 2 - 5],  // Trước trái
-          [-len / 2 - 3, -wid / 2 - 5],          // Sau trái
-          [len / 2 - podLen + 3, wid / 2 - 4],   // Trước phải
-          [-len / 2 - 3, wid / 2 - 4]            // Sau phải
+          [len / 2 - podLen + 7, -wid / 2 - 5],  // Trước trái (vươn dài ra mũi xe)
+          [-len / 2 - 7, -wid / 2 - 5],          // Sau trái (vươn dài ra đuôi xe)
+          [len / 2 - podLen + 7, wid / 2 - 4],   // Trước phải
+          [-len / 2 - 7, wid / 2 - 4]            // Sau phải
         ];
         ctx.beginPath();
         pods.forEach(([px, py]) => ctx.roundRect(px, py, podLen, podWid, 3));
@@ -5384,8 +5384,8 @@
 
         // Thanh trục nối bánh với thân
         ctx.fillStyle = '#475569';
-        ctx.fillRect(-len / 2 + 4, -wid / 2 - 1, 6, wid + 2);
-        ctx.fillRect(len / 2 - 10, -wid / 2 - 1, 6, wid + 2);
+        ctx.fillRect(-len / 2 + 3, -wid / 2 - 1, 6, wid + 2);
+        ctx.fillRect(len / 2 - 9, -wid / 2 - 1, 6, wid + 2);
       } else {
         // THÂN THƯỜNG: 2 dải bánh xích dài liền khối ôm dọc thân (giống hình 1)
         ctx.beginPath();
