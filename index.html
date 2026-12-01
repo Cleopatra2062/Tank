@@ -1429,6 +1429,14 @@
       }
     }
 
+    function resetPracticeArmory() {
+      isPlayerInArmory = false;
+      const armoryPanel = document.getElementById('practiceArmoryPanel');
+      if (armoryPanel) {
+        armoryPanel.classList.add('hidden');
+      }
+    }
+
     function selectLoadoutSkill(skillKey) {
       playerLoadout.specialSkill = skillKey;
       sfx.uiConfirm();
@@ -1861,6 +1869,34 @@
 
     function saveCustomBindings() {
       localStorage.setItem(BINDINGS_STORAGE_KEY, JSON.stringify(customBindings));
+    }
+
+    function assignOrSwapBinding(mode, actionId, newInput) {
+      const bindings = customBindings[mode];
+      const oldInput = bindings[actionId];
+
+      // Nếu bấm lại đúng nút hiện tại của chức năng này thì giữ nguyên
+      if (oldInput === newInput) return;
+
+      // Tìm xem có chức năng nào khác đang dùng nút newInput không
+      const conflictActionId = Object.keys(bindings).find(
+        (key) => key !== actionId && bindings[key] === newInput
+      );
+
+      // Nếu có trùng -> đổi nút cũ của chức năng này sang cho chức năng bị trùng
+      if (conflictActionId) {
+        bindings[conflictActionId] = oldInput;
+        const conflictDef = REBIND_ACTION_DEFS.find((d) => d.id === conflictActionId);
+        const swappedLabel = mode === 'CONSOLE'
+          ? (PS4_BTN_NAMES[oldInput] || `Button ${oldInput}`)
+          : formatKeyCodeLabel(oldInput);
+        if (conflictDef) {
+          showToast(`🔄 ĐÃ HOÁN ĐỔI: "${conflictDef.label}" → [${swappedLabel}]`, 1800);
+        }
+      }
+
+      bindings[actionId] = newInput;
+      saveCustomBindings();
     }
 
     let customBindings = loadCustomBindings();
@@ -3927,8 +3963,7 @@
             for (let bIdx = 0; bIdx < gp.buttons.length; bIdx++) {
               if (bIdx === 9) continue; // Giữ phím OPTIONS để mở/đóng menu
               if (justPressed(bIdx)) {
-                customBindings.CONSOLE[listeningActionId] = bIdx;
-                saveCustomBindings();
+                assignOrSwapBinding('CONSOLE', listeningActionId, bIdx);
                 listeningActionId = null;
                 sfx.uiConfirm();
                 triggerRumble(110, 0.4, 0.4, 2);
@@ -7060,6 +7095,7 @@
       gameState = 'PLAYING';
       bigRadarOpen = false;
       bigRadarOverlay.classList.add('hidden');
+      resetPracticeArmory();
 
       mainMenuOverlay.classList.add('hidden');
       gameOverModal.classList.add('hidden');
@@ -7125,6 +7161,7 @@
       humvees = [];
       clones = [];
       mines = [];
+      resetPracticeArmory();
       gameOverModal.classList.add('hidden');
       hudOverlay.classList.add('hidden');
       mainMenuOverlay.classList.remove('hidden');
@@ -7183,6 +7220,7 @@
       const quitBtn = document.getElementById('quitToMenuFromPauseBtn');
       if (fromGame && gameState === 'PLAYING') {
         gameState = 'PAUSED';
+        document.getElementById('practiceArmoryPanel').classList.add('hidden');
         resumeBtn.classList.remove('hidden');
         quitBtn.classList.remove('hidden');
       } else {
@@ -7199,6 +7237,9 @@
       settingsModal.classList.add('hidden');
       if (gameState === 'PAUSED') {
         gameState = 'PLAYING';
+        if (isPracticeMode && isPlayerInArmory) {
+          document.getElementById('practiceArmoryPanel').classList.remove('hidden');
+        }
       } else if (gameState === 'MENU') {
         uiNav.focusIndex = 2;
       }
@@ -7211,6 +7252,7 @@
       humvees = [];
       clones = [];
       mines = [];
+      resetPracticeArmory();
       settingsModal.classList.add('hidden');
       hudOverlay.classList.add('hidden');
       mainMenuOverlay.classList.remove('hidden');
@@ -7374,8 +7416,7 @@
           renderRebindModal();
           return;
         }
-        customBindings.KBM[listeningActionId] = e.code;
-        saveCustomBindings();
+        assignOrSwapBinding('KBM', listeningActionId, e.code);
         listeningActionId = null;
         sfx.uiConfirm();
         setInputMode('KBM', false);
@@ -7443,8 +7484,7 @@
       // Cho phép gán chuột Trái/Giữa/Phải khi đang Rebind ở chế độ PC
       if (!rebindModal.classList.contains('hidden') && listeningActionId && settings.inputMode === 'KBM') {
         e.preventDefault();
-        customBindings.KBM[listeningActionId] = `Mouse${e.button}`;
-        saveCustomBindings();
+        assignOrSwapBinding('KBM', listeningActionId, `Mouse${e.button}`);
         listeningActionId = null;
         sfx.uiConfirm();
         setInputMode('KBM', false);
