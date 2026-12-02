@@ -192,8 +192,14 @@
           <label for="loginPassword" class="block font-tactical text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
             Mật khẩu <span class="text-rose-400">*</span>
           </label>
-          <input id="loginPassword" data-nav="auth-login" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu..."
-            class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-400 focus:outline-none text-sm text-white placeholder-slate-500 transition" />
+          <div class="relative">
+            <input id="loginPassword" data-nav="auth-login" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu..."
+              class="w-full pl-4 pr-11 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-400 focus:outline-none text-sm text-white placeholder-slate-500 transition" />
+            <button type="button" data-toggle-pwd="loginPassword" aria-label="Hiện/ẩn mật khẩu"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-400 text-base cursor-pointer p-1">
+              🙊
+            </button>
+          </div>
         </div>
 
         <label for="rememberLoginCheckbox" data-nav="auth-login" data-type="checkbox"
@@ -221,16 +227,28 @@
           <label for="regPassword" class="block font-tactical text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
             Mật khẩu <span class="text-rose-400">*</span>
           </label>
-          <input id="regPassword" data-nav="auth-register" type="password" autocomplete="new-password" placeholder="Tối thiểu 4 ký tự..."
-            class="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-400 focus:outline-none text-sm text-white placeholder-slate-500 transition" />
+          <div class="relative">
+            <input id="regPassword" data-nav="auth-register" type="password" autocomplete="new-password" placeholder="Tối thiểu 4 ký tự..."
+              class="w-full pl-4 pr-11 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-400 focus:outline-none text-sm text-white placeholder-slate-500 transition" />
+            <button type="button" data-toggle-pwd="regPassword" aria-label="Hiện/ẩn mật khẩu"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-sky-400 text-base cursor-pointer p-1">
+              🙊
+            </button>
+          </div>
         </div>
 
         <div>
           <label for="regConfirmPassword" class="block font-tactical text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
             Xác nhận mật khẩu <span class="text-rose-400">*</span>
           </label>
-          <input id="regConfirmPassword" data-nav="auth-register" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu..."
-            class="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-400 focus:outline-none text-sm text-white placeholder-slate-500 transition" />
+          <div class="relative">
+            <input id="regConfirmPassword" data-nav="auth-register" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu..."
+              class="w-full pl-4 pr-11 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-400 focus:outline-none text-sm text-white placeholder-slate-500 transition" />
+            <button type="button" data-toggle-pwd="regConfirmPassword" aria-label="Hiện/ẩn mật khẩu"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-sky-400 text-base cursor-pointer p-1">
+              🙊
+            </button>
+          </div>
         </div>
 
         <button id="submitRegisterBtn" data-nav="auth-register" type="submit"
@@ -1603,6 +1621,11 @@
     function switchAuthTab(tab) {
       authTab = tab;
       clearAuthAlert();
+      document.querySelectorAll('[data-toggle-pwd]').forEach((btn) => {
+        const inp = document.getElementById(btn.dataset.togglePwd);
+        if (inp) inp.type = 'password';
+        btn.textContent = '🙊';
+      });
       const loginTabBtn = document.getElementById('tabLoginBtn');
       const regTabBtn = document.getElementById('tabRegisterBtn');
       const loginForm = document.getElementById('loginForm');
@@ -1623,8 +1646,29 @@
       refreshUIFocus();
     }
 
-    document.getElementById('tabLoginBtn').addEventListener('click', () => switchAuthTab('LOGIN'));
-    document.getElementById('tabRegisterBtn').addEventListener('click', () => switchAuthTab('REGISTER'));
+    document.getElementById('tabLoginBtn').addEventListener('click', () => {
+      sfx.uiTick();
+      switchAuthTab('LOGIN');
+    });
+
+    document.getElementById('tabRegisterBtn').addEventListener('click', () => {
+      sfx.uiTick();
+      switchAuthTab('REGISTER');
+    });
+    
+    document.querySelectorAll('[data-toggle-pwd]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const targetInput = document.getElementById(btn.dataset.togglePwd);
+        if (!targetInput) return;
+
+        const isHidden = targetInput.type === 'password';
+        targetInput.type = isHidden ? 'text' : 'password';
+        btn.textContent = isHidden ? '🙈' : '🙊';
+        sfx.uiTick();
+      });
+    });
 
     document.getElementById('registerForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -7068,12 +7112,7 @@
     }
     
     function ensureGuestSession() {
-      if (!currentUser) {
-        currentUser = 'GUEST_COMMANDER';
-        document.getElementById('currentUserLabel').textContent = currentUser;
-        document.getElementById('userBadge').classList.remove('hidden');
-        document.getElementById('userBadge').classList.add('flex');
-      }
+      return Boolean(currentUser);
     }
 
     function startNewGame() {
@@ -7529,9 +7568,10 @@
       setMovementMode('NORMAL', false);
       setInputMode('CONSOLE', false);
       if (!restoreRememberedSession()) {
-        authOverlay.classList.add('hidden');
-        mainMenuOverlay.classList.remove('hidden');
-        gameState = 'MENU';
+        authOverlay.classList.remove('hidden');
+        mainMenuOverlay.classList.add('hidden');
+        gameState = 'AUTH';
+        switchAuthTab('LOGIN');
       }
       refreshUIFocus();
       requestAnimationFrame(gameLoop);
