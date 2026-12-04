@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IRON TREAD: OVERDRIVE — PS4 Tactical Tank Game</title>
+  <title>IRON TREAD: OVERDRIVE — Tactical Tank Game</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
   <style>
@@ -23,6 +23,18 @@
     button, label, [data-nav] {
       touch-action: manipulation;
       pointer-events: auto;
+    }
+
+    /* Ẩn icon con mắt và tự động điền mật khẩu mặc định của trình duyệt */
+    input[type="password"]::-ms-reveal,
+    input[type="password"]::-ms-clear {
+      display: none !important;
+    }
+    input[type="password"]::-webkit-credentials-auto-fill-button,
+    input[type="password"]::-webkit-caps-lock-indicator {
+      visibility: hidden !important;
+      display: none !important;
+      pointer-events: none !important;
     }
 
     body, html {
@@ -146,7 +158,7 @@
     </div>
     <div id="gamepadBadge" class="glass-panel px-3.5 py-2 rounded-full flex items-center gap-2.5 text-xs font-semibold shadow-lg transition-all duration-300">
       <span id="gamepadDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#22c55e]"></span>
-      <span id="gamepadText" class="text-slate-200">MODE: CONSOLE (PS4) • Chờ tín hiệu tay cầm</span>
+      <span id="gamepadText" class="text-slate-200">MODE: CONSOLE • Chờ tín hiệu tay cầm</span>
     </div>
   </div>
 
@@ -441,7 +453,7 @@
       <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-500 via-lime-400 to-emerald-600"></div>
 
       <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-xs font-tactical font-bold tracking-widest uppercase mb-3">
-        <span id="menuModePill">CONSOLE: PS4 DUALSHOCK 4 EDITION</span>
+        <span id="menuModePill">CONSOLE CONTROLLER EDITION</span>
       </div>
 
       <h1 class="font-tactical font-extrabold text-4xl sm:text-5xl tracking-tight text-white mb-2">
@@ -698,7 +710,7 @@
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <button id="modeConsoleBtn" type="button" class="py-2.5 px-2.5 rounded-xl font-tactical font-bold text-xs border transition cursor-pointer bg-emerald-500 text-slate-950 border-emerald-400 shadow-[0_0_12px_rgba(34,197,94,0.4)]">
-                  🎮 CONSOLE (PS4)
+                  🎮 CONSOLE
                 </button>
                 <button id="modeKbmBtn" type="button" class="py-2.5 px-2.5 rounded-xl font-tactical font-bold text-xs border transition cursor-pointer bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700">
                   ⌨ PC / CHUỘT
@@ -719,7 +731,7 @@
             </div>
             <div class="my-1.5">
               <span id="rebindDeviceBadge" class="inline-block text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-900/95 border border-sky-400/40 text-sky-200">
-                PS4 DUALSHOCK 4
+                CONSOLE (XBOX / GENERIC)
               </span>
             </div>
             <span class="text-[11px] text-slate-400 font-sans leading-snug">
@@ -732,7 +744,7 @@
         <div id="setRowRumble" data-nav="settings" data-type="slider" data-target="rumbleSlider" class="bg-slate-900/70 p-3.5 rounded-2xl border border-slate-800 transition">
           <div class="flex items-center justify-between mb-1.5">
             <label for="rumbleSlider" class="font-tactical font-bold text-sm text-emerald-400">
-              📳 Độ mạnh rung tay cầm PS4 (Rumble)
+              📳 Độ mạnh rung tay cầm Console (Rumble)
             </label>
             <span id="rumbleValueText" class="font-tactical font-bold text-sm text-white">85%</span>
           </div>
@@ -810,7 +822,7 @@
       <div class="flex items-center justify-between pb-2.5 mb-2.5 sm:pb-3.5 sm:mb-3.5 border-b border-slate-700/80 shrink-0">
         <div>
           <span class="text-[10px] font-tactical font-bold uppercase tracking-widest text-emerald-400">HƯỚNG DẪN TRƯỚC KHI XUẤT KÍCH</span>
-          <h2 id="controlsModalTitle" class="font-tactical font-extrabold text-lg sm:text-2xl text-sky-400 leading-tight">🎮 SƠ ĐỒ NÚT TAY CẦM PS4</h2>
+          <h2 id="controlsModalTitle" class="font-tactical font-extrabold text-lg sm:text-2xl text-sky-400 leading-tight">🎮 SƠ ĐỒ NÚT TAY CẦM CONSOLE</h2>
         </div>
         <button id="closeControlsBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-tactical font-bold text-[11px] sm:text-xs cursor-pointer">
           ← QUAY LẠI [○]
@@ -824,17 +836,17 @@
           <div class="flex justify-between items-center gap-1"><span class="text-slate-300">Lái xe tăng</span><span class="ps-btn !text-[10px] sm:!text-xs">Analog Trái</span></div>
           <div class="flex justify-between items-center gap-1"><span class="text-slate-300">Xoay tháp pháo 360°</span><span class="ps-btn !text-[10px] sm:!text-xs">Analog Phải</span></div>
           <div class="flex justify-between items-center gap-1"><span class="text-slate-300">Khóa / Đổi mục tiêu</span><span class="ps-btn !text-[10px] sm:!text-xs">R3 / Gạt R3</span></div>
-          <div class="flex justify-between items-center gap-1"><span class="text-slate-300">Khai hỏa / Nạp đạn</span><span class="ps-btn !text-[10px] sm:!text-xs">R2 / □</span></div>
-          <div class="flex justify-between items-center gap-1"><span class="text-slate-300">Đổi đạn 1–3 / Radar</span><span class="ps-btn !text-[10px] sm:!text-xs">◀▶ / Touchpad</span></div>
+          <div class="flex justify-between items-center gap-1"><span class="text-slate-300">Khai hỏa / Nạp đạn</span><span id="guideReloadKey" class="ps-btn !text-[10px] sm:!text-xs">R2 / X</span></div>
+          <div class="flex justify-between items-center gap-1"><span class="text-slate-300">Đổi đạn 1–3 / Radar</span><span id="guideRadarKey" class="ps-btn !text-[10px] sm:!text-xs">◀▶ / View</span></div>
         </div>
 
         <div class="bg-slate-900/85 p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-800 space-y-1.5 sm:space-y-2">
           <h3 class="font-tactical font-bold text-xs sm:text-sm text-amber-300 uppercase mb-1">Kỹ năng chiến thuật</h3>
           <div class="flex justify-between items-center gap-1"><span class="text-slate-300">Kỹ năng Loadout</span><span class="ps-btn !text-[10px] sm:!text-xs">L2</span></div>
           <div class="flex justify-between items-center gap-1"><span class="text-slate-300">Dash Trái / Phải</span><span class="ps-btn !text-[10px] sm:!text-xs">L1 / R1</span></div>
-          <div class="flex justify-between items-center gap-1"><span class="text-slate-300">Dash tiến thẳng</span><span class="ps-btn !text-[10px] sm:!text-xs">✕ (Cross)</span></div>
-          <div class="flex justify-between items-center gap-1"><span class="text-slate-300">Nhảy vượt đá nhỏ</span><span class="ps-btn !text-[10px] sm:!text-xs">△ (Triangle)</span></div>
-          <div class="flex justify-between items-center gap-1"><span class="text-slate-300">Lõi Quá Tải</span><span class="ps-btn !text-[10px] sm:!text-xs">○ (Circle)</span></div>
+          <div class="flex justify-between items-center gap-1"><span class="text-slate-300">Dash tiến thẳng</span><span id="guideForwardDashKey" class="ps-btn !text-[10px] sm:!text-xs">A</span></div>
+          <div class="flex justify-between items-center gap-1"><span class="text-slate-300">Nhảy vượt đá nhỏ</span><span id="guideJumpKey" class="ps-btn !text-[10px] sm:!text-xs">Y</span></div>
+          <div class="flex justify-between items-center gap-1"><span class="text-slate-300">Lõi Quá Tải</span><span id="guideOverdriveKey" class="ps-btn !text-[10px] sm:!text-xs">B</span></div>
         </div>
       </div>
 
@@ -2000,7 +2012,29 @@
       { id: 'radar', label: 'Mở/Tắt Radar lớn' }
     ];
 
-    const PS4_BTN_NAMES = {
+    //ssss
+    let detectedGamepadType = 'XBOX'; // 'PLAYSTATION' | 'XBOX'
+
+    function detectGamepadType(gp) {
+      if (!gp || !gp.id) return 'XBOX';
+      const id = gp.id.toLowerCase();
+      // Nhận diện tay cầm Sony / PlayStation / DualShock / DualSense (Vendor ID 054c)
+      if (
+        id.includes('playstation') ||
+        id.includes('dualshock') ||
+        id.includes('dualsense') ||
+        id.includes('sony') ||
+        id.includes('054c') ||
+        id.includes('ps4') ||
+        id.includes('ps5')
+      ) {
+        return 'PLAYSTATION';
+      }
+      // Mặc định tay cầm Xbox hoặc tay cầm lạ sẽ dùng chuẩn ABXY
+      return 'XBOX';
+    }
+
+    const PLAYSTATION_BTN_NAMES = {
       0: '✕ (Cross)',
       1: '○ (Circle)',
       2: '□ (Vuông)',
@@ -2021,6 +2055,32 @@
       17: 'Touchpad'
     };
 
+    const XBOX_BTN_NAMES = {
+      0: 'A',
+      1: 'B',
+      2: 'X',
+      3: 'Y',
+      4: 'LB',
+      5: 'RB',
+      6: 'LT',
+      7: 'RT',
+      8: 'VIEW',
+      9: 'MENU',
+      10: 'LS',
+      11: 'RS',
+      12: 'D-Pad ▲',
+      13: 'D-Pad ▼',
+      14: 'D-Pad ◀',
+      15: 'D-Pad ▶',
+      16: 'Guide',
+      17: 'Touchpad'
+    };
+
+    function getConsoleButtonName(btnIdx) {
+      const map = detectedGamepadType === 'PLAYSTATION' ? PLAYSTATION_BTN_NAMES : XBOX_BTN_NAMES;
+      return map[btnIdx] || `Button ${btnIdx}`;
+    }
+
     function formatKeyCodeLabel(code) {
       if (!code) return '---';
       if (code === 'Mouse0') return 'Chuột Trái';
@@ -2038,7 +2098,7 @@
     function getBindingLabel(mode, actionId) {
       const val = customBindings[mode][actionId];
       if (mode === 'CONSOLE') {
-        return PS4_BTN_NAMES[val] || `Button ${val}`;
+        return getConsoleButtonName(val);
       }
       return formatKeyCodeLabel(val);
     }
@@ -2080,7 +2140,7 @@
         bindings[conflictActionId] = oldInput;
         const conflictDef = REBIND_ACTION_DEFS.find((d) => d.id === conflictActionId);
         const swappedLabel = mode === 'CONSOLE'
-          ? (PS4_BTN_NAMES[oldInput] || `Button ${oldInput}`)
+          ? getConsoleButtonName(oldInput)
           : formatKeyCodeLabel(oldInput);
         if (conflictDef) {
           showToast(`🔄 ĐÃ HOÁN ĐỔI: "${conflictDef.label}" → [${swappedLabel}]`, 1800);
@@ -2331,10 +2391,15 @@
       const kbmBtn = document.getElementById('modeKbmBtn');
       const modeDesc = document.getElementById('modeDescText');
 
+      const isPS = detectedGamepadType === 'PLAYSTATION';
+      const confirmIcon = isPS ? '✕' : 'A';
+      const backIcon = isPS ? '○' : 'B';
+      const consoleLabel = isPS ? 'PLAYSTATION' : 'XBOX / GENERIC';
+
       if (isConsole) {
         consoleBtn.className = 'py-2.5 px-3 rounded-xl font-tactical font-bold text-xs border transition cursor-pointer bg-emerald-500 text-slate-950 border-emerald-400 shadow-[0_0_12px_rgba(34,197,94,0.4)]';
         kbmBtn.className = 'py-2.5 px-3 rounded-xl font-tactical font-bold text-xs border transition cursor-pointer bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700';
-        modeDesc.textContent = 'Điều khiển 100% giao diện & lái xe tăng bằng tay cầm PS4 DualShock 4 (hỗ trợ rung).';
+        modeDesc.textContent = `Điều khiển 100% giao diện & lái xe tăng bằng tay cầm Console • Nhận diện: ${consoleLabel}.`;
       } else {
         kbmBtn.className = 'py-2.5 px-3 rounded-xl font-tactical font-bold text-xs border transition cursor-pointer bg-sky-400 text-slate-950 border-sky-300 shadow-[0_0_12px_rgba(56,189,248,0.4)]';
         consoleBtn.className = 'py-2.5 px-3 rounded-xl font-tactical font-bold text-xs border transition cursor-pointer bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700';
@@ -2342,30 +2407,40 @@
       }
 
       document.getElementById('menuModePill').textContent = isConsole
-        ? 'CONSOLE: PS4 DUALSHOCK 4 EDITION'
+        ? `CONSOLE: ${consoleLabel}`
         : 'PC MODE: KEYBOARD & MOUSE';
 
       document.getElementById('menuNavFooter').innerHTML = isConsole
-        ? '<span><span class="ps-btn">D-Pad / Analog</span> Di chuyển</span><span><span class="ps-btn">✕</span> Xác nhận</span>'
+        ? `<span><span class="ps-btn">D-Pad / Analog</span> Di chuyển</span><span><span class="ps-btn">${confirmIcon}</span> Xác nhận</span>`
         : '<span><span class="ps-btn">Chuột / ↑↓</span> Chọn mục</span><span><span class="ps-btn">Click / Enter</span> Xác nhận</span>';
 
       document.getElementById('settingsNavFooter').innerHTML = isConsole
-        ? '<span><span class="ps-btn">↑/↓</span> Chọn hàng</span><span><span class="ps-btn">←/→</span> Chỉnh / Chuyển nút</span><span><span class="ps-btn">✕</span> Kích hoạt</span><span><span class="ps-btn">○</span> Quay lại</span>'
+        ? `<span><span class="ps-btn">↑/↓</span> Chọn hàng</span><span><span class="ps-btn">←/→</span> Chỉnh / Chuyển nút</span><span><span class="ps-btn">${confirmIcon}</span> Kích hoạt</span><span><span class="ps-btn">${backIcon}</span> Quay lại</span>`
         : '<span><span class="ps-btn">Chuột / ↑↓</span> Chọn hàng</span><span><span class="ps-btn">←/→</span> Chỉnh / Chuyển nút</span><span><span class="ps-btn">ESC</span> Đóng</span>';
 
       document.getElementById('controlsModalTitle').textContent = isConsole
-        ? '🎮 SƠ ĐỒ NÚT TAY CẦM PS4'
+        ? `🎮 SƠ ĐỒ NÚT CONSOLE (${consoleLabel})`
         : '⌨ SƠ ĐỒ PHÍM & CHUỘT';
-      document.getElementById('closeControlsBtn').textContent = isConsole ? 'ĐÓNG [○]' : 'ĐÓNG [ESC]';
+      document.getElementById('closeControlsBtn').textContent = isConsole ? `ĐÓNG [${backIcon}]` : 'ĐÓNG [ESC]';
       document.getElementById('ps4ControlsGrid').classList.toggle('hidden', !isConsole);
       document.getElementById('ps4ControlsGrid').classList.toggle('grid', isConsole);
       document.getElementById('kbmControlsGrid').classList.toggle('hidden', isConsole);
       document.getElementById('kbmControlsGrid').classList.toggle('grid', !isConsole);
 
+      // Đồng bộ ký hiệu nút trong bảng hướng dẫn trước trận (PlayStation vs Xbox/Lạ)
+      if (isConsole) {
+        const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setTxt('guideReloadKey', `${getBindingLabel('CONSOLE', 'fire')} / ${getBindingLabel('CONSOLE', 'reload')}`);
+        setTxt('guideRadarKey', `◀▶ / ${getBindingLabel('CONSOLE', 'radar')}`);
+        setTxt('guideForwardDashKey', getBindingLabel('CONSOLE', 'forwardDash'));
+        setTxt('guideJumpKey', getBindingLabel('CONSOLE', 'jump'));
+        setTxt('guideOverdriveKey', getBindingLabel('CONSOLE', 'overdrive'));
+      }
+
       const modeKey = isConsole ? 'CONSOLE' : 'KBM';
       const rebindBadge = document.getElementById('rebindDeviceBadge');
       if (rebindBadge) {
-        rebindBadge.textContent = isConsole ? 'PS4 DUALSHOCK 4 ▸' : 'KEYBOARD & MOUSE ▸';
+        rebindBadge.textContent = isConsole ? `${consoleLabel} ▸` : 'KEYBOARD & MOUSE ▸';
       }
 
       document.getElementById('hudOverdriveLabel').textContent = `⚡ LÕI QUÁ TẢI [${getBindingLabel(modeKey, 'overdrive')}]`;
@@ -2892,6 +2967,22 @@
       while (a > Math.PI) a -= Math.PI * 2;
       while (a < -Math.PI) a += Math.PI * 2;
       return a;
+    }
+
+    // Biến lưu trạng thái làm mượt cần gạt ngắm bắn (Right Stick)
+    const smoothAimStick = { x: 0, y: 0 };
+
+    // Vùng chết hình tròn mượt (Smooth Radial Deadzone) loại bỏ khựng khi xoay 360°
+    function applyRadialDeadzone(rawX, rawY, dz) {
+      const mag = Math.hypot(rawX, rawY);
+      if (mag <= dz) return { x: 0, y: 0 };
+      // Sử dụng đường cong lũy thừa nhẹ (1.15) giúp kiểm soát góc nhỏ cực mịn
+      const normalized = Math.min(1, (mag - dz) / (1 - dz));
+      const curvedMag = Math.pow(normalized, 1.15);
+      return {
+        x: (rawX / mag) * curvedMag,
+        y: (rawY / mag) * curvedMag
+      };
     }
     function addScreenShake(mag, time = 0.2) {
       if (!settings.screenShake) return;
@@ -4375,13 +4466,23 @@
         }
       }
 
+      if (gp) {
+        const newType = detectGamepadType(gp);
+        if (newType !== detectedGamepadType) {
+          detectedGamepadType = newType;
+          setInputMode(settings.inputMode, false);
+          if (!rebindModal.classList.contains('hidden')) renderRebindModal();
+        }
+      }
+
       if (settings.inputMode === 'CONSOLE') {
         if (gp) {
+          const tag = detectedGamepadType === 'PLAYSTATION' ? 'PS' : 'XBOX';
           gamepadDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#22c55e]';
-          gamepadText.textContent = `CONSOLE (PS4): ${gp.id.slice(0, 22)}`;
+          gamepadText.textContent = `CONSOLE [${tag}]: ${gp.id.slice(0, 18)}`;
         } else {
           gamepadDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
-          gamepadText.textContent = 'CONSOLE (PS4): Nhấn nút bất kỳ trên tay cầm';
+          gamepadText.textContent = 'CONSOLE: Nhấn nút bất kỳ trên tay cầm';
         }
       } else {
         gamepadDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]';
@@ -4487,15 +4588,22 @@
           const dz = settings.deadzone;
           const justPressed = (idx) => gp.buttons[idx] && gp.buttons[idx].pressed && !prevGpButtons[idx];
 
-          const lx = Math.abs(gp.axes[0]) > dz ? gp.axes[0] : 0;
-          const ly = Math.abs(gp.axes[1]) > dz ? gp.axes[1] : 0;
-          moveY = ly;
-          steerX = lx;
+          const leftStick = applyRadialDeadzone(gp.axes[0] || 0, gp.axes[1] || 0, dz);
+          moveY = leftStick.y;
+          steerX = leftStick.x;
 
-          const rx = Math.abs(gp.axes[2]) > dz ? gp.axes[2] : 0;
-          const ry = Math.abs(gp.axes[3]) > dz ? gp.axes[3] : 0;
-          aimX = rx;
-          aimY = ry;
+          // Đọc trực tiếp trục Analog phải (hỗ trợ cả trục 2/3 chuẩn và trục 4/5 trên một số tay cầm)
+          const rawRx = gp.axes[2] !== undefined ? gp.axes[2] : (gp.axes[4] || 0);
+          const rawRy = gp.axes[3] !== undefined ? gp.axes[3] : (gp.axes[5] || 0);
+          const rightStick = applyRadialDeadzone(rawRx, rawRy, dz);
+
+          // Bộ lọc thông thấp (Low-pass filter) triệt tiêu độ giật khi xoay vòng tròn
+          const filterAlpha = 1 - Math.exp(-38 * dt);
+          smoothAimStick.x += (rightStick.x - smoothAimStick.x) * filterAlpha;
+          smoothAimStick.y += (rightStick.y - smoothAimStick.y) * filterAlpha;
+
+          aimX = smoothAimStick.x;
+          aimY = smoothAimStick.y;
 
           const cb = customBindings.CONSOLE;
           const isHeld = (idx) => gp.buttons[idx] && (gp.buttons[idx].pressed || gp.buttons[idx].value > 0.35);
@@ -4571,12 +4679,12 @@
       if (settings.movementMode === 'BABY') {
         // --- BABY MODE: TANK MOVES DIRECTLY IN JOYSTICK / WASD DIRECTION ---
         const stickMag = Math.min(1, Math.hypot(steerX, moveY));
-        if (stickMag > 0.05) {
+        if (stickMag > 0.01) {
           const targetBodyAngle = Math.atan2(moveY, steerX);
           const diff = normalizeAngle(targetBodyAngle - player.bodyAngle);
           const prevBody = player.bodyAngle;
-          const babyTurnRate = 12 * totalBodyTurnMult;
-          player.bodyAngle = normalizeAngle(player.bodyAngle + clamp(diff, -babyTurnRate * dt, babyTurnRate * dt));
+          const smoothFactor = 1 - Math.exp(-16 * totalBodyTurnMult * dt);
+          player.bodyAngle = normalizeAngle(player.bodyAngle + diff * smoothFactor);
           angularDelta = normalizeAngle(player.bodyAngle - prevBody);
 
           const moveSpeed = stickMag * 245 * totalMoveMult;
@@ -4636,14 +4744,25 @@
           rightStickSwitchCooldown = 0.28;
         }
       } else if (settings.inputMode === 'CONSOLE') {
-        if (aimX !== 0 || aimY !== 0) {
+        const aimMag = Math.hypot(aimX, aimY);
+        if (aimMag > 0.08) {
           const targetAngle = Math.atan2(aimY, aimX);
           const diff = normalizeAngle(targetAngle - player.turretAngle);
-          const turnRate = (player.overdriveTimer > 0 ? 14 : 9.5) * totalTurretTurnMult;
-          player.turretAngle = normalizeAngle(player.turretAngle + clamp(diff, -turnRate * dt, turnRate * dt));
-        } else {
-          player.turretAngle = normalizeAngle(player.turretAngle + angularDelta * 0.65);
+
+          // Xoay mượt theo vận tốc góc tối đa kết hợp giảm tốc êm khi gần tới đích (không giật khựng)
+          const maxTurretSpeed = (player.overdriveTimer > 0 ? 18 : 13.5) * totalTurretTurnMult;
+          const maxStep = maxTurretSpeed * dt;
+
+          if (Math.abs(diff) <= maxStep) {
+            player.turretAngle = targetAngle;
+          } else {
+            // Nội suy mượt khi góc lệch lớn, bám sát tức thì khi góc lệch nhỏ
+            const smoothStep = diff * (1 - Math.exp(-26 * totalTurretTurnMult * dt));
+            const finalStep = Math.abs(smoothStep) > maxStep ? Math.sign(diff) * maxStep : smoothStep;
+            player.turretAngle = normalizeAngle(player.turretAngle + finalStep);
+          }
         }
+        // Đã loại bỏ dòng tự kéo turretAngle theo thân xe khi thả cần gạt để tránh giật góc ngắm
       }
 
       // Tính góc bẻ lái 2 bánh trước (tối đa ~28 độ = 0.48 rad) khi rẽ trái/phải
@@ -8292,15 +8411,19 @@
       const mode = settings.inputMode;
       const isConsole = mode === 'CONSOLE';
 
+      const consoleTypeLabel = detectedGamepadType === 'PLAYSTATION'
+        ? 'PLAYSTATION'
+        : 'XBOX / GENERIC';
+
       document.getElementById('rebindSubtitle').textContent = isConsole
-        ? 'THIẾT BỊ: CONSOLE (PS4 DUALSHOCK 4)'
+        ? `THIẾT BỊ: CONSOLE — ${consoleTypeLabel}`
         : 'THIẾT BỊ: KEYBOARD & MOUSE (PC)';
 
       const banner = document.getElementById('rebindListenBanner');
       if (listeningActionId) {
         banner.classList.remove('hidden');
         banner.textContent = isConsole
-          ? '⏳ HÃY BẤM 1 NÚT TRÊN TAY CẦM PS4 ĐỂ GÁN...'
+          ? '⏳ HÃY BẤM 1 NÚT TRÊN TAY CẦM CONSOLE ĐỂ GÁN...'
           : '⏳ HÃY NHẤN 1 PHÍM HOẶC CLICK CHUỘT ĐỂ GÁN (ESC ĐỂ HỦY)...';
       } else {
         banner.classList.add('hidden');
@@ -8489,8 +8612,11 @@
     });
 
     window.addEventListener('gamepadconnected', (e) => {
+      detectedGamepadType = detectGamepadType(e.gamepad);
+      setInputMode(settings.inputMode, false);
+      const tag = detectedGamepadType === 'PLAYSTATION' ? 'PS' : 'XBOX';
       gamepadDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#22c55e]';
-      gamepadText.textContent = `CONSOLE (PS4): ${e.gamepad.id.slice(0, 22)}`;
+      gamepadText.textContent = `CONSOLE [${tag}]: ${e.gamepad.id.slice(0, 18)}`;
       triggerRumble(180, 0.5, 0.5, 2);
     });
 
