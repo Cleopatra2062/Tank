@@ -463,8 +463,11 @@
       </div>
 
       <div class="flex flex-col gap-2.5 max-w-sm mx-auto">
+        <button id="storyBtn" data-nav="menu" class="relative w-full py-3 px-6 rounded-2xl bg-purple-500/20 hover:bg-purple-500/30 active:scale-95 border border-purple-400/60 text-purple-300 font-tactical font-extrabold text-base tracking-wider transition cursor-pointer shadow-[0_0_15px_rgba(168,85,247,0.25)]">
+          📖 STORY MODE
+        </button>
         <button id="startBtn" data-nav="menu" class="relative btn-start-glow w-full py-3.5 px-6 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-tactical font-extrabold text-lg tracking-wider transition cursor-pointer">
-          ▶ START GAME
+          ▶ WAVE MODE
         </button>
         <button id="practiceBtn" data-nav="menu" class="relative w-full py-3 px-6 rounded-2xl bg-cyan-500/20 hover:bg-cyan-500/30 active:scale-95 border border-cyan-400/60 text-cyan-300 font-tactical font-extrabold text-base tracking-wide transition cursor-pointer shadow-[0_0_15px_rgba(34,211,238,0.2)]">
           🎯 PRACTICE (PHÒNG TẬP)
@@ -2475,7 +2478,7 @@
     }
 
     // --- GAME CONSTANTS & STATE ---
-    const MAP_SIZE = 2000;
+    const MAP_SIZE = 2828;
 
     let gameState = 'MENU'; // 'AUTH' | 'MENU' | 'PLAYING' | 'PAUSED' | 'GAMEOVER'
     let isPracticeMode = false;
@@ -2496,6 +2499,7 @@
     let bullets = [];
     let rocks = [];
     let trees = [];
+    let oilBarrels = []; // Object Bình dầu trên bản đồ
     let smokeClouds = [];
     let particles = [];
     let pickups = [];
@@ -2692,6 +2696,7 @@
     function generateMap() {
       rocks = [];
       trees = [];
+      oilBarrels = [];
       smokeClouds = [];
       particles = [];
       bullets = [];
@@ -2710,7 +2715,7 @@
 
       const center = MAP_SIZE / 2;
 
-      const rockCount = 26;
+      const rockCount = 35;
       for (let i = 0; i < rockCount; i++) {
         let rx, ry, rr, valid;
         let attempts = 0;
@@ -2744,7 +2749,7 @@
         }
       }
 
-      const treeCount = 34;
+      const treeCount = 40;
       for (let i = 0; i < treeCount; i++) {
         let tx, ty, tr, valid;
         let attempts = 0;
@@ -2770,6 +2775,34 @@
             r: tr,
             hp: 3
           });
+        }
+      }
+
+      // Sinh 18 Bình dầu rải rác trên bản đồ
+      const barrelCount = 18;
+      for (let i = 0; i < barrelCount; i++) {
+        let bx, by, valid;
+        const br = 18;
+        let attempts = 0;
+        do {
+          valid = true;
+          bx = 160 + Math.random() * (MAP_SIZE - 320);
+          by = 160 + Math.random() * (MAP_SIZE - 320);
+          if (dist(bx, by, center, center) < 220) valid = false;
+          for (const r of rocks) {
+            if (dist(bx, by, r.x, r.y) < br + r.r + 35) valid = false;
+          }
+          for (const t of trees) {
+            if (dist(bx, by, t.x, t.y) < br + t.r + 25) valid = false;
+          }
+          for (const ob of oilBarrels) {
+            if (dist(bx, by, ob.x, ob.y) < br + ob.r + 90) valid = false;
+          }
+          attempts++;
+        } while (!valid && attempts < 60);
+
+        if (valid) {
+          oilBarrels.push({ x: bx, y: by, r: br, hp: 1 });
         }
       }
     }
@@ -2839,7 +2872,8 @@
         recoilOffset: 0,
         invulnTimer: 0,
         shieldTimer: 0,          // Thời gian bật Trường lực (4.5s)
-        mineSlowTimer: 0        // Thời gian dính debuff mìn (-30% tốc, dash ngắn, khóa nhảy trong 1.75s)
+        mineSlowTimer: 0,        // Thời gian dính debuff mìn (-30% tốc, dash ngắn, khóa nhảy trong 1.75s)
+        enemySlowTimer: 0       // Thời gian dính Đạn Làm Chậm từ kẻ địch
       };
     }
 
@@ -2847,7 +2881,7 @@
     function spawnWave(waveNum) {
       enemies = [];
       lockedTarget = null;
-      const count = 3 + waveNum;
+      const count = 4 + waveNum;
       for (let i = 0; i < count; i++) {
         let ex, ey, valid;
         let attempts = 0;
@@ -2866,18 +2900,49 @@
           attempts++;
         } while (!valid && attempts < 80);
 
-        const isHeavy = waveNum >= 2 && i % 3 === 2;
+        // Phân loại kẻ địch theo wave
+        let enemyType = 'STANDARD';
+        let specialAmmo = 'NORMAL';
+        if (i % 5 === 1) {
+          enemyType = 'SPECIAL_AMMO';
+          const pool = ['EXPLOSIVE', 'SLOW', 'HOMING'];
+          specialAmmo = pool[(i + waveNum) % pool.length];
+        } else if (i % 5 === 2) {
+          enemyType = 'KAMIKAZE';
+        } else if (i % 5 === 3) {
+          enemyType = 'THERMAL';
+        } else if (i % 5 === 4 && count >= 5) {
+          enemyType = 'MEDIC';
+        }
+
+        const isHeavy = enemyType === 'STANDARD' && waveNum >= 2 && i % 2 === 0;
+        let width = isHeavy ? 50 : 42;
+        let height = isHeavy ? 60 : 52;
+        let radius = isHeavy ? 29 : 25;
+        let hp = isHeavy ? 5 : 3;
+        let speed = isHeavy ? 115 : 155;
+
+        if (enemyType === 'KAMIKAZE') {
+          width = 28; height = 34; radius = 17; hp = 1.5; speed = 265; // Xe nhỏ chạy cực nhanh
+        } else if (enemyType === 'THERMAL') {
+          width = 38; height = 46; radius = 22; hp = 3; speed = 175;
+        } else if (enemyType === 'MEDIC') {
+          width = 36; height = 44; radius = 21; hp = 2.5; speed = 235; // Xe hồi máu tốc độ cao
+        }
+
         enemies.push({
           x: ex,
           y: ey,
           bodyAngle: Math.random() * Math.PI * 2,
           turretAngle: Math.random() * Math.PI * 2,
-          width: isHeavy ? 50 : 42,
-          height: isHeavy ? 60 : 52,
-          radius: isHeavy ? 29 : 25,
-          hp: isHeavy ? 5 : 3,
-          maxHp: isHeavy ? 5 : 3,
-          speed: isHeavy ? 115 : 155,
+          width,
+          height,
+          radius,
+          hp,
+          maxHp: hp,
+          speed,
+          enemyType,
+          specialAmmo,
           fireCooldown: 1.2 + Math.random() * 1.5,
           aiTimer: 1 + Math.random() * 2,
           strafeDir: Math.random() < 0.5 ? 1 : -1,
@@ -2892,6 +2957,9 @@
           radarPingAlpha: 0,
           treadPhase: 0,
           recoilOffset: 0,
+          healTarget: null,
+          healTickTimer: 0,
+          thermalAlertCooldown: 0,
           isHeavy
         });
       }
@@ -2941,6 +3009,10 @@
     function generatePracticeMap() {
       rocks = [];
       trees = [];
+      oilBarrels = [
+        { x: 1250, y: 580, r: 18, hp: 1 },
+        { x: 1470, y: 730, r: 18, hp: 1 }
+      ];
       smokeClouds = [];
       particles = [];
       bullets = [];
@@ -3250,6 +3322,48 @@
         if (dist(x, y, trees[ti].x, trees[ti].y) <= radius + trees[ti].r * 0.55) {
           spawnExplosion(trees[ti].x, trees[ti].y, '#fb923c', 10);
           trees.splice(ti, 1);
+        }
+      }
+    }
+
+    // Nổ Bình Dầu: Tạo vùng lửa màu đỏ đậm tồn tại 1.5s, đốt cả người chơi & xe địch
+    function detonateOilBarrel(index) {
+      const barrel = oilBarrels[index];
+      if (!barrel) return;
+      const { x, y } = barrel;
+      oilBarrels.splice(index, 1);
+
+      const radius = 115;
+      const duration = 1.5;
+
+      fireZones.push({
+        x,
+        y,
+        r: radius,
+        life: duration,
+        maxLife: duration,
+        sparkTimer: 0,
+        isOilFire: true // Đánh dấu vùng lửa dầu (màu đậm + đốt cả người chơi)
+      });
+
+      spawnExplosion(x, y, '#dc2626', 28);
+      spawnExplosion(x, y, '#991b1b', 18);
+      addScreenShake(9, 0.25);
+      sfx.explosion();
+      triggerRumble(200, 0.75, 0.85, 3);
+
+      // Đốt rụi cây cối xung quanh
+      for (let ti = trees.length - 1; ti >= 0; ti--) {
+        if (dist(x, y, trees[ti].x, trees[ti].y) <= radius + trees[ti].r * 0.55) {
+          spawnExplosion(trees[ti].x, trees[ti].y, '#dc2626', 10);
+          trees.splice(ti, 1);
+        }
+      }
+
+      // Phản ứng dây chuyền: kích nổ bình dầu khác nằm trong bán kính nổ
+      for (let oi = oilBarrels.length - 1; oi >= 0; oi--) {
+        if (dist(x, y, oilBarrels[oi].x, oilBarrels[oi].y) <= radius + oilBarrels[oi].r) {
+          detonateOilBarrel(oi);
         }
       }
     }
@@ -3608,6 +3722,18 @@
         life: 0.34,
         maxLife: 0.34
       });
+
+      // Tia Lazer bắn nổ Bình Dầu trên đường đạn
+      for (let oi = oilBarrels.length - 1; oi >= 0; oi--) {
+        const ob = oilBarrels[oi];
+        const proj = (ob.x - x1) * dx + (ob.y - y1) * dy;
+        if (proj >= 0 && proj <= maxRange) {
+          const perpDist = Math.abs((ob.x - x1) * dy - (ob.y - y1) * dx);
+          if (perpDist <= ob.r + beamWidth * 0.5) {
+            detonateOilBarrel(oi);
+          }
+        }
+      }
 
       // Xuyên & phá hủy xác xe tăng trên đường đạn
       for (let wi = enemyWrecks.length - 1; wi >= 0; wi--) {
@@ -4144,10 +4270,11 @@
       const curSpec = getCurrentPlayerAmmoSpec();
       const hullSpec = HULL_CATALOG[player.hullType] || HULL_CATALOG.STANDARD;
 
-      // Debuff kỹ năng Xả Khói (-5%) và Debuff đạp phải mìn (-30%)
+      // Debuff kỹ năng Xả Khói (-5%), đạp phải mìn (-30%) và Đạn Làm Chậm từ địch (-40%)
       const smokeMult = player.specialSkill === 'SMOKE' ? 0.95 : 1.0;
       const mineSlowMult = (player.mineSlowTimer || 0) > 0 ? 0.70 : 1.0;
-      const skillSpeedMult = smokeMult * mineSlowMult;
+      const enemySlowMult = (player.enemySlowTimer || 0) > 0 ? 0.60 : 1.0;
+      const skillSpeedMult = smokeMult * mineSlowMult * enemySlowMult;
 
       const totalMoveMult = (curSpec.moveSpeedMult || 1.0) * hullSpec.moveSpeedMult * skillSpeedMult;
       const totalBodyTurnMult = (curSpec.turnRateMult || 1.0) * hullSpec.bodyTurnMult;
@@ -4277,13 +4404,24 @@
         }
       }
 
-      // Xác xe tăng địch chắn đường đi (nhảy thủy lực có thể vượt qua)
+      // Xác xe tăng địch & Bình dầu chắn đường đi (nhảy thủy lực có thể vượt qua)
       if (!isAirborne) {
         for (const w of enemyWrecks) {
           const dx = tank.x - w.x;
           const dy = tank.y - w.y;
           const d = Math.hypot(dx, dy);
           const minDist = tank.radius + w.radius;
+          if (d < minDist && d > 0.001) {
+            const overlap = minDist - d;
+            tank.x += (dx / d) * overlap;
+            tank.y += (dy / d) * overlap;
+          }
+        }
+        for (const ob of oilBarrels) {
+          const dx = tank.x - ob.x;
+          const dy = tank.y - ob.y;
+          const d = Math.hypot(dx, dy);
+          const minDist = tank.radius + ob.r;
           if (d < minDist && d > 0.001) {
             const overlap = minDist - d;
             tank.x += (dx / d) * overlap;
@@ -4334,7 +4472,7 @@
       return relAngle < 0 ? 'left' : 'right';
     }
 
-    function damagePlayer(amount, hitX = null, hitY = null) {
+    function damagePlayer(amount, hitX = null, hitY = null, pierceArmor = false) {
       if (!player || player.invulnTimer > 0 || player.jumpTimer > 0) return;
 
       player.invulnTimer = 0.45;
@@ -4353,8 +4491,19 @@
 
       const targetPart = player.sections[dirKey];
 
-      // Nếu phía bị bắn đã mất cả Giáp lẫn Máu -> đạn xuyên thẳng vào Lõi tròn ở giữa!
-      if (dirKey !== 'core' && targetPart.armor <= 0 && targetPart.hp <= 0) {
+      // Nếu đòn tự sát xuyên giáp -> bỏ qua lớp giáp ngoài, trừ thẳng vào máu thân (hoặc lõi nếu thân đã hỏng)
+      if (pierceArmor) {
+        if (dirKey !== 'core' && targetPart.hp > 0) {
+          targetPart.hp = 0;
+          targetPart.flash = 0.5;
+          showToast(`💣 XE TỰ SÁT XUYÊN GIÁP! HỎNG THÂN ${dirLabels[dirKey]}!`, 1700);
+        } else {
+          player.sections.core.hp = 0;
+          player.sections.core.flash = 0.5;
+          showToast(`💥 XE TỰ SÁT XUYÊN THỦNG LÕI TRUNG TÂM!`, 1800);
+        }
+      } else if (dirKey !== 'core' && targetPart.armor <= 0 && targetPart.hp <= 0) {
+        // Nếu phía bị bắn đã mất cả Giáp lẫn Máu -> đạn xuyên thẳng vào Lõi tròn ở giữa!
         const corePart = player.sections.core;
         corePart.flash = 0.45;
         if (corePart.armor > 0) {
@@ -4434,6 +4583,7 @@
       player.invulnTimer = Math.max(0, player.invulnTimer - dt);
       player.shieldTimer = Math.max(0, (player.shieldTimer || 0) - dt);
       player.mineSlowTimer = Math.max(0, (player.mineSlowTimer || 0) - dt);
+      player.enemySlowTimer = Math.max(0, (player.enemySlowTimer || 0) - dt);
       player.recoilOffset = Math.max(0, player.recoilOffset - 35 * dt);
       if (player.sections) {
         ['front', 'back', 'left', 'right', 'core'].forEach((k) => {
@@ -4699,6 +4849,24 @@
           }
         }
       }
+
+      // Kiểm tra Xe Quét Nhiệt ở gần (tầm quét 270px) -> Bắt được người chơi trong khói/bụi
+      if (hidden) {
+        for (const e of enemies) {
+          if (e.enemyType === 'THERMAL' && e.jammedTimer <= 0 && e.stunTimer <= 0) {
+            if (dist(e.x, e.y, player.x, player.y) <= 270) {
+              hidden = false;
+              player.stealthBrokenTimer = Math.max(player.stealthBrokenTimer, 0.35);
+              if ((e.thermalAlertCooldown || 0) <= 0) {
+                e.thermalAlertCooldown = 4.0;
+                sfx.sonar();
+                showToast('📡 XE QUÉT NHIỆT ĐÃ PHÁT HIỆN BẠN TRONG BỤI/KHÓI!', 1800);
+              }
+              break;
+            }
+          }
+        }
+      }
       player.inStealth = hidden;
 
       camera.x += (player.x - camera.x) * Math.min(1, 8 * dt);
@@ -4776,18 +4944,21 @@
         fz.life -= dt;
         fz.sparkTimer -= dt;
 
-        // Sinh hạt lửa bốc lên trong vùng cháy
+        // Sinh hạt lửa bốc lên trong vùng cháy (màu đỏ thẫm nếu là lửa bình dầu)
         if (fz.sparkTimer <= 0) {
           fz.sparkTimer = 0.06;
           const ang = Math.random() * Math.PI * 2;
           const rDist = Math.random() * (fz.r * 0.85);
+          const sparkColor = fz.isOilFire
+            ? (Math.random() < 0.65 ? '#dc2626' : '#991b1b')
+            : (Math.random() < 0.65 ? '#f97316' : '#fde047');
           particles.push({
             x: fz.x + Math.cos(ang) * rDist,
             y: fz.y + Math.sin(ang) * rDist,
             vx: (Math.random() - 0.5) * 20,
             vy: -30 - Math.random() * 40,
             r: 3.5 + Math.random() * 4.5,
-            color: Math.random() < 0.65 ? '#f97316' : '#fde047',
+            color: sparkColor,
             life: 0.35,
             maxLife: 0.35
           });
@@ -4797,6 +4968,13 @@
         for (const e of enemies) {
           if (dist(fz.x, fz.y, e.x, e.y) <= fz.r + e.radius * 0.7) {
             e.burnTimer = Math.max(e.burnTimer || 0, 1.5);
+          }
+        }
+
+        // Nếu là lửa từ Bình Dầu -> đốt luôn cả người chơi nếu chạm vào
+        if (fz.isOilFire && player && player.jumpTimer <= 0) {
+          if (dist(fz.x, fz.y, player.x, player.y) <= fz.r + player.radius * 0.7) {
+            damagePlayer(1, fz.x, fz.y);
           }
         }
 
@@ -4876,18 +5054,28 @@
         }
       }
 
+      // Kiểm tra xem có Xe Quét Nhiệt nào đang khóa mục tiêu người chơi để cảnh báo toàn đội hình không
+      const thermalAlertActive = enemies.some(
+        (scanE) =>
+          scanE.enemyType === 'THERMAL' &&
+          scanE.jammedTimer <= 0 &&
+          scanE.stunTimer <= 0 &&
+          dist(scanE.x, scanE.y, player.x, player.y) <= 270
+      );
+
       // --- ENEMY AI UPDATE ---
       for (let i = enemies.length - 1; i >= 0; i--) {
         const e = enemies[i];
         e.recoilOffset = Math.max(0, e.recoilOffset - 30 * dt);
         e.revealedTimer = Math.max(0, e.revealedTimer - dt);
+        e.thermalAlertCooldown = Math.max(0, (e.thermalAlertCooldown || 0) - dt);
 
         // Xử lý sát thương thiêu đốt theo thời gian (DoT) từ Đạn Lửa
         if (e.burnTimer > 0) {
           e.burnTimer = Math.max(0, e.burnTimer - dt);
           e.burnTickTimer = (e.burnTickTimer || 0) - dt;
           if (e.burnTickTimer <= 0) {
-            e.burnTickTimer = 0.5; // Mỗi 0.5s đốt 0.45 DMG (= 0.9 DMG/giây)
+            e.burnTickTimer = 0.5;
             const burnDmg = 0.45;
             e.hp -= burnDmg;
             spawnExplosion(e.x, e.y, '#f97316', 5);
@@ -4912,15 +5100,15 @@
           e.jammedTimer = Math.max(0, e.jammedTimer - dt);
           continue;
         }
-      if (e.stunTimer > 0) {
-        e.stunTimer = Math.max(0, e.stunTimer - dt);
-        continue;
-      }
-      if (e.rootedTimer > 0) {
-        e.rootedTimer = Math.max(0, e.rootedTimer - dt);
-      }
+        if (e.stunTimer > 0) {
+          e.stunTimer = Math.max(0, e.stunTimer - dt);
+          continue;
+        }
+        if (e.rootedTimer > 0) {
+          e.rootedTimer = Math.max(0, e.rootedTimer - dt);
+        }
 
-        // Chuyển động qua lại cho bia tập luyện (không tấn công người chơi)
+        // Chuyển động qua lại cho bia tập luyện
         if (e.isDummy) {
           const cfg = e.dummyCfg;
           if (cfg && cfg.moveAxis) {
@@ -4939,6 +5127,80 @@
             e.turretAngle = e.bodyAngle;
             e.treadPhase += spd * 0.6 * dt;
           }
+          continue;
+        }
+
+        // ============================================================
+        // LOẠI 4: XE HỒI MÁU (MEDIC) — KHÔNG TẤN CÔNG, HỒI 0.5 HP/1s CHO 1 XE
+        // ============================================================
+        if (e.enemyType === 'MEDIC') {
+          let patient = null;
+          let bestRatio = 1.0;
+          for (const ally of enemies) {
+            if (ally === e || ally.hp >= ally.maxHp) continue;
+            const ratio = ally.hp / ally.maxHp;
+            if (ratio < bestRatio) {
+              bestRatio = ratio;
+              patient = ally;
+            }
+          }
+          e.healTarget = patient;
+
+          if (patient) {
+            const dToAlly = dist(e.x, e.y, patient.x, patient.y);
+            const angToAlly = Math.atan2(patient.y - e.y, patient.x - e.x);
+            e.turretAngle = angToAlly;
+
+            // Phải đứng gần xe cần hồi (<= 95px) mới truyền tia hồi máu
+            if (dToAlly > 80) {
+              const bDiff = normalizeAngle(angToAlly - e.bodyAngle);
+              e.bodyAngle = normalizeAngle(e.bodyAngle + clamp(bDiff, -3.6 * dt, 3.6 * dt));
+              const effSpd = e.speed * (e.shockMoveMult || 1.0) * (e.rootedTimer > 0 ? 0 : 1);
+              e.x += Math.cos(e.bodyAngle) * effSpd * dt;
+              e.y += Math.sin(e.bodyAngle) * effSpd * dt;
+              e.treadPhase += effSpd * 0.6 * dt;
+            } else {
+              // VFX tia lửa hàn bắn ra liên tục tại điểm tiếp xúc cờ lê
+              e.weldSparkTimer = (e.weldSparkTimer || 0) - dt;
+              if (e.weldSparkTimer <= 0) {
+                e.weldSparkTimer = 0.045;
+                const contactX = e.x + Math.cos(e.turretAngle) * 34;
+                const contactY = e.y + Math.sin(e.turretAngle) * 34;
+                for (let s = 0; s < 3; s++) {
+                  const sparkAng = e.turretAngle + Math.PI + (Math.random() - 0.5) * 1.9;
+                  const sparkSpd = 85 + Math.random() * 145;
+                  particles.push({
+                    x: contactX,
+                    y: contactY,
+                    vx: Math.cos(sparkAng) * sparkSpd,
+                    vy: Math.sin(sparkAng) * sparkSpd,
+                    r: 1.8 + Math.random() * 1.8,
+                    color: s === 0 ? '#ffffff' : (s === 1 ? '#fde047' : '#fb923c'),
+                    life: 0.16 + Math.random() * 0.12,
+                    maxLife: 0.28
+                  });
+                }
+              }
+
+              e.healTickTimer = (e.healTickTimer || 0) + dt;
+              if (e.healTickTimer >= 1.0) {
+                e.healTickTimer -= 1.0;
+                patient.hp = Math.min(patient.maxHp, Number((patient.hp + 0.5).toFixed(2)));
+                spawnFloatingText(patient.x, patient.y - patient.radius - 12, '+0.5 HP', '#4ade80');
+                spawnExplosion(patient.x, patient.y, '#4ade80', 6);
+              }
+            }
+          } else {
+            // Chạy né xa người chơi khi đồng đội đang đầy máu
+            const awayAng = Math.atan2(e.y - player.y, e.x - player.x);
+            const bDiff = normalizeAngle(awayAng - e.bodyAngle);
+            e.bodyAngle = normalizeAngle(e.bodyAngle + clamp(bDiff, -2.8 * dt, 2.8 * dt));
+            const effSpd = e.speed * 0.7 * (e.shockMoveMult || 1.0) * (e.rootedTimer > 0 ? 0 : 1);
+            e.x += Math.cos(e.bodyAngle) * effSpd * dt;
+            e.y += Math.sin(e.bodyAngle) * effSpd * dt;
+            e.treadPhase += effSpd * 0.6 * dt;
+          }
+          resolveTankObstacles(e, false);
           continue;
         }
 
@@ -4963,8 +5225,48 @@
 
         const dToTarget = dist(e.x, e.y, targetEntity.x, targetEntity.y);
         const angleToTarget = Math.atan2(targetEntity.y - e.y, targetEntity.x - e.x);
-        const canSeeTarget = targetingClone ? true : (!player.inStealth || dToTarget < 130);
+        const canSeeTarget = targetingClone ? true : (thermalAlertActive || !player.inStealth || dToTarget < 130);
 
+        // ============================================================
+        // LOẠI 2: XE NHỎ TỰ SÁT (KAMIKAZE) — LAO VÀO PHÁT NỔ XUYÊN GIÁP
+        // ============================================================
+        if (e.enemyType === 'KAMIKAZE') {
+          if (canSeeTarget) {
+            const bDiff = normalizeAngle(angleToTarget - e.bodyAngle);
+            e.bodyAngle = normalizeAngle(e.bodyAngle + clamp(bDiff, -4.5 * dt, 4.5 * dt));
+            e.turretAngle = e.bodyAngle;
+            const effSpd = e.speed * (e.shockMoveMult || 1.0) * (e.rootedTimer > 0 ? 0 : 1);
+            e.x += Math.cos(e.bodyAngle) * effSpd * dt;
+            e.y += Math.sin(e.bodyAngle) * effSpd * dt;
+            e.treadPhase += effSpd * 0.8 * dt;
+
+            // Khi áp sát người chơi hoặc Clone -> kích nổ xuyên giáp
+            if (dToTarget <= e.radius + targetEntity.radius + 14) {
+              spawnExplosion(e.x, e.y, '#f97316', 32);
+              spawnExplosion(e.x, e.y, '#ef4444', 20);
+              sfx.explosion();
+              if (targetingClone) {
+                targetEntity.hitsLeft = 0;
+              } else {
+                damagePlayer(1, e.x, e.y, true); // true = xuyên qua lớp giáp đánh thẳng vào máu
+              }
+              enemies.splice(i, 1);
+              if (lockedTarget === e) lockedTarget = enemies[0] || null;
+              continue;
+            }
+          } else {
+            e.bodyAngle = normalizeAngle(e.bodyAngle + 1.4 * e.strafeDir * dt);
+            const effSpd = e.speed * 0.55 * (e.rootedTimer > 0 ? 0 : 1);
+            e.x += Math.cos(e.bodyAngle) * effSpd * dt;
+            e.y += Math.sin(e.bodyAngle) * effSpd * dt;
+          }
+          resolveTankObstacles(e, false);
+          continue;
+        }
+
+        // ============================================================
+        // LOẠI 1, 3 & TIÊU CHUẨN: XE QUÉT NHIỆT, BẮN ĐẠN ĐẶC BIỆT & THƯỜNG
+        // ============================================================
         e.aiTimer -= dt;
         if (e.aiTimer <= 0) {
           e.aiTimer = 1.4 + Math.random() * 1.8;
@@ -4975,10 +5277,14 @@
         let moveFactor = 0.75;
 
         if (canSeeTarget) {
-          if (dToTarget > 360) {
+          // Xe quét nhiệt chủ động áp sát ở cự ly 220px để quét người chơi
+          const preferredMin = e.enemyType === 'THERMAL' ? 180 : 210;
+          const preferredMax = e.enemyType === 'THERMAL' ? 250 : 360;
+
+          if (dToTarget > preferredMax) {
             desiredBodyAngle = angleToTarget + 0.25 * e.strafeDir;
             moveFactor = 1.0;
-          } else if (dToTarget < 210) {
+          } else if (dToTarget < preferredMin) {
             desiredBodyAngle = angleToTarget + Math.PI * 0.75 * e.strafeDir;
             moveFactor = 0.85;
           } else {
@@ -4996,21 +5302,45 @@
             e.recoilOffset = 7;
             const bx = e.x + Math.cos(e.turretAngle) * 34;
             const by = e.y + Math.sin(e.turretAngle) * 34;
+
+            // Xác định thông số đạn cho kẻ địch bắn đạn đặc biệt
+            let bAmmoId = 'NORMAL';
+            let bColor = '#fb7185';
+            let bSpeed = 520;
+            let bExplosive = 0;
+            let bLife = 2.0;
+
+            if (e.enemyType === 'SPECIAL_AMMO') {
+              bAmmoId = e.specialAmmo;
+              if (bAmmoId === 'EXPLOSIVE') {
+                bColor = '#f97316';
+                bSpeed = 480;
+                bExplosive = 95;
+              } else if (bAmmoId === 'SLOW') {
+                bColor = '#38bdf8';
+                bSpeed = 540;
+              } else if (bAmmoId === 'HOMING') {
+                bColor = '#14b8a6';
+                bSpeed = 410;
+                bLife = 2.6;
+              }
+            }
+
             bullets.push({
               x: bx,
               y: by,
-              vx: Math.cos(e.turretAngle) * 520,
-              vy: Math.sin(e.turretAngle) * 520,
+              vx: Math.cos(e.turretAngle) * bSpeed,
+              vy: Math.sin(e.turretAngle) * bSpeed,
               owner: 'ENEMY',
-              ammoId: 'NORMAL',
+              ammoId: bAmmoId,
               damage: 1,
               bounces: 0,
               piercing: false,
-              explosiveRadius: 0,
-              color: '#fb7185',
-              life: 2.0
+              explosiveRadius: bExplosive,
+              color: bColor,
+              life: bLife
             });
-            spawnExplosion(bx, by, '#f43f5e', 5);
+            spawnExplosion(bx, by, bColor, 5);
           }
         } else {
           desiredBodyAngle = normalizeAngle(e.bodyAngle + 0.7 * e.strafeDir * dt);
@@ -5021,11 +5351,11 @@
         const bodyDiff = normalizeAngle(desiredBodyAngle - e.bodyAngle);
         e.bodyAngle = normalizeAngle(e.bodyAngle + clamp(bodyDiff, -2.5 * dt, 2.5 * dt));
 
-      const effectiveMoveFactor = (e.rootedTimer > 0) ? 0 : moveFactor;
-      const effectiveSpeed = e.speed * (e.shockMoveMult || 1.0);
-      e.x += Math.cos(e.bodyAngle) * effectiveSpeed * effectiveMoveFactor * dt;
-      e.y += Math.sin(e.bodyAngle) * effectiveSpeed * effectiveMoveFactor * dt;
-      e.treadPhase += effectiveSpeed * effectiveMoveFactor * 0.6 * dt;
+        const effectiveMoveFactor = (e.rootedTimer > 0) ? 0 : moveFactor;
+        const effectiveSpeed = e.speed * (e.shockMoveMult || 1.0);
+        e.x += Math.cos(e.bodyAngle) * effectiveSpeed * effectiveMoveFactor * dt;
+        e.y += Math.sin(e.bodyAngle) * effectiveSpeed * effectiveMoveFactor * dt;
+        e.treadPhase += effectiveSpeed * effectiveMoveFactor * 0.6 * dt;
 
         resolveTankObstacles(e, false);
 
@@ -5044,6 +5374,17 @@
       // --- BULLETS UPDATE ---
       for (let i = bullets.length - 1; i >= 0; i--) {
         const b = bullets[i];
+
+        // Đạn đuổi của kẻ địch tự bẻ lái bám theo người chơi
+        if (b.ammoId === 'HOMING' && b.owner === 'ENEMY' && player && !player.inStealth) {
+          const currentSpeed = Math.hypot(b.vx, b.vy);
+          const currentAngle = Math.atan2(b.vy, b.vx);
+          const desiredAngle = Math.atan2(player.y - b.y, player.x - b.x);
+          const angleDiff = normalizeAngle(desiredAngle - currentAngle);
+          const newAngle = normalizeAngle(currentAngle + clamp(angleDiff, -2.6 * dt, 2.6 * dt));
+          b.vx = Math.cos(newAngle) * currentSpeed;
+          b.vy = Math.sin(newAngle) * currentSpeed;
+        }
 
         // Cơ chế Đạn Đuổi: ưu tiên mục tiêu đang Lock-on, nếu không có thì tìm địch gần nhất
         if (b.ammoId === 'HOMING' && b.owner === 'PLAYER') {
@@ -5194,6 +5535,24 @@
             bullets.splice(i, 1);
             continue;
           }
+        }
+
+        // Kiểm tra đạn (cả của người chơi lẫn địch) bắn trúng Bình Dầu
+        let hitBarrel = false;
+        for (let oi = oilBarrels.length - 1; oi >= 0; oi--) {
+          const ob = oilBarrels[oi];
+          if (dist(b.x, b.y, ob.x, ob.y) < ob.r + 6) {
+            if (b.explosiveRadius > 0 && b.owner === 'PLAYER') {
+              detonateExplosiveShell(b.x, b.y, b.damage, b.isOverdrive);
+            }
+            detonateOilBarrel(oi);
+            hitBarrel = true;
+            break;
+          }
+        }
+        if (hitBarrel && !b.piercing) {
+          bullets.splice(i, 1);
+          continue;
         }
 
         // Kiểm tra đạn bắn trúng xác xe tăng đen xám -> phá hủy ngay lập tức (không cần đợi 2s)
@@ -5368,8 +5727,19 @@
           }
 
           if (player.jumpTimer <= 0 && dist(b.x, b.y, player.x, player.y) < player.radius + 4) {
+            if (b.ammoId === 'SLOW') {
+              player.enemySlowTimer = 2.5;
+              spawnFloatingText(player.x, player.y - 34, '❄️ LÀM CHẬM (2.5s)!', '#38bdf8');
+              showToast('❄️ TRÚNG ĐẠN LÀM CHẬM (-40% TỐC ĐỘ DI CHUYỂN)!', 1500);
+            } else if (b.explosiveRadius > 0) {
+              addScreenShake(9, 0.22);
+              particles.push({
+                x: b.x, y: b.y, vx: 0, vy: 0, r: b.explosiveRadius,
+                isRing: true, color: '#f97316', life: 0.28, maxLife: 0.28
+              });
+            }
             damagePlayer(b.damage, b.x, b.y);
-            spawnExplosion(b.x, b.y, '#f43f5e', 14);
+            spawnExplosion(b.x, b.y, b.color || '#f43f5e', 16);
             bullets.splice(i, 1);
             continue;
           }
@@ -5533,17 +5903,64 @@
         hullGrad.addColorStop(0, '#27272a');
         hullGrad.addColorStop(1, '#3f3f46');
       }
-      ctx.fillStyle = hullGrad;
-      ctx.strokeStyle = isClone ? '#67e8f9' : (isPlayer ? '#22c55e' : '#f43f5e');
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(-len / 2, -wid / 2 + 2, len, wid - 4, 6);
-      ctx.fill();
-      ctx.stroke();
+      let enemyStroke = '#f43f5e';
+      if (!isPlayer && !isClone) {
+        if (tank.enemyType === 'KAMIKAZE') enemyStroke = '#fb923c';
+        else if (tank.enemyType === 'THERMAL') enemyStroke = '#facc15';
+        else if (tank.enemyType === 'MEDIC') enemyStroke = '#4ade80';
+        else if (tank.enemyType === 'SPECIAL_AMMO') enemyStroke = '#c084fc';
+      }
 
-      ctx.fillStyle = isClone ? '#cffafe' : (isPlayer ? '#4ade80' : '#fb7185');
-      ctx.fillRect(len / 2 - 5, -wid / 2 + 6, 3, 6);
-      ctx.fillRect(len / 2 - 5, wid / 2 - 12, 3, 6);
+      if (!isPlayer && !isClone && tank.enemyType === 'KAMIKAZE') {
+        // NGOẠI HÌNH XE TỰ SÁT: DẠNG XE CHỞ HÀNG (CABIN TRƯỚC + THÙNG HÀNG NỔ PHÍA SAU)
+        // 1. Thùng chở hàng phía sau (chiếm 65% chiều dài xe)
+        ctx.fillStyle = '#7c2d12';
+        ctx.strokeStyle = '#fb923c';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-len / 2, -wid / 2 + 1, len * 0.65, wid - 2, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        // Các thanh sườn gia cố trên thùng hàng
+        ctx.strokeStyle = '#fdba74';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-len * 0.35, -wid / 2 + 2);
+        ctx.lineTo(-len * 0.35, wid / 2 - 2);
+        ctx.moveTo(-len * 0.12, -wid / 2 + 2);
+        ctx.lineTo(-len * 0.12, wid / 2 - 2);
+        ctx.stroke();
+
+        // Thùng thuốc nổ đỏ cảnh báo đặt giữa thùng hàng
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(-len * 0.3, -wid * 0.24, len * 0.24, wid * 0.48);
+
+        // 2. Cabin lái phía trước
+        ctx.fillStyle = '#27272a';
+        ctx.strokeStyle = '#fb923c';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(len * 0.15, -wid / 2 + 3, len * 0.35, wid - 6, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Kính chắn gió cabin
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(len * 0.36, -wid / 2 + 5, 4, wid - 10);
+      } else {
+        ctx.fillStyle = hullGrad;
+        ctx.strokeStyle = isClone ? '#67e8f9' : (isPlayer ? '#22c55e' : enemyStroke);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-len / 2, -wid / 2 + 2, len, wid - 4, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isClone ? '#cffafe' : (isPlayer ? '#4ade80' : '#fb7185');
+        ctx.fillRect(len / 2 - 5, -wid / 2 + 6, 3, 6);
+        ctx.fillRect(len / 2 - 5, wid / 2 - 12, 3, 6);
+      }
 
       // --- NGOẠI HÌNH PHỤ KIỆN THEO KỸ NĂNG TRANG BỊ ---
       if (isPlayer) {
@@ -5668,8 +6085,12 @@
       const tipColor = isClone ? '#a5f3fc' : (isPlayer ? '#86efac' : '#fca5a5');
       const turretFill = isClone ? '#155e75' : (isPlayer ? '#166534' : '#7f1d1d');
 
-      // Xác định loại đạn hiện tại của người chơi (hoặc đang xem trước ở Loadout)
+      // Xác định loại đạn & bảng màu cho cả Người chơi lẫn Kẻ địch
       let currentAmmoId = 'NORMAL';
+      let activeBarrelColor = barrelColor;
+      let activeTipColor = tipColor;
+      let activeTurretFill = turretFill;
+
       if (isPlayer) {
         if (tank.previewAmmoId) {
           currentAmmoId = tank.previewAmmoId;
@@ -5677,215 +6098,287 @@
           const slots = getActiveAmmoSlots();
           currentAmmoId = slots[tank.ammoSlotIdx] ? slots[tank.ammoSlotIdx].id : 'NORMAL';
         }
+      } else if (!isClone) {
+        if (tank.enemyType === 'SPECIAL_AMMO') {
+          currentAmmoId = tank.specialAmmo || 'NORMAL';
+          if (currentAmmoId === 'EXPLOSIVE') {
+            activeBarrelColor = '#f97316';
+            activeTipColor = '#fdba74';
+            activeTurretFill = '#7c2d12';
+          } else if (currentAmmoId === 'SLOW') {
+            activeBarrelColor = '#38bdf8';
+            activeTipColor = '#bae6fd';
+            activeTurretFill = '#0c4a6e';
+          } else if (currentAmmoId === 'HOMING') {
+            activeBarrelColor = '#14b8a6';
+            activeTipColor = '#99f6e4';
+            activeTurretFill = '#134e4a';
+          }
+        } else if (tank.enemyType === 'THERMAL') {
+          activeBarrelColor = '#eab308';
+          activeTipColor = '#fef08a';
+          activeTurretFill = '#713f12';
+        }
       }
 
-      ctx.fillStyle = barrelColor;
-      ctx.strokeStyle = '#090d16';
-      ctx.lineWidth = 2;
+      // 1. Trường hợp đặc biệt của kẻ địch (Không dùng tháp pháo chuẩn)
+      if (!isPlayer && !isClone && tank.enemyType === 'KAMIKAZE') {
+        // Xe tự sát dạng xe chở hàng -> Không có nòng pháo và tháp pháo
+      } else if (!isPlayer && !isClone && tank.enemyType === 'MEDIC') {
+        // XE HỒI PHỤC: CỜ LÊ 2 KHỚP QUƠ QUA QUƠ LẠI KHI SỬA CHỮA
+        const isRepairing = tank.healTarget && dist(tank.x, tank.y, tank.healTarget.x, tank.healTarget.y) <= 95;
+        const swing1 = isRepairing ? Math.sin(performance.now() * 0.018) * 0.42 : 0;
+        const swing2 = isRepairing ? Math.cos(performance.now() * 0.024) * 0.55 : 0.25;
 
-      if (isPlayer && currentAmmoId === 'EXPLOSIVE') {
-        // 1. ĐẠN NỔ (HE): Nòng cối cỡ lớn, thân dày + loa hãm đầu nòng to bản
+        ctx.save();
+        ctx.rotate(swing1);
+        ctx.fillStyle = '#4ade80';
+        ctx.strokeStyle = '#090d16';
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.roundRect(8 - recoil, -7, 24, 14, 3);
+        ctx.roundRect(6, -3.5, 16, 7, 2);
         ctx.fill();
         ctx.stroke();
 
-        // Cổ bọc gia cường giữa nòng
-        ctx.fillStyle = turretFill;
-        ctx.fillRect(14 - recoil, -8, 6, 16);
-
-        // Loa hãm đầu nòng (Muzzle Brake) lớn
-        ctx.fillStyle = tipColor;
+        ctx.translate(21, 0);
+        ctx.fillStyle = '#bbf7d0';
         ctx.beginPath();
-        ctx.roundRect(30 - recoil, -9.5, 10, 19, 2.5);
+        ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
-        // Khe thoát khí 2 bên loa
-        ctx.fillStyle = '#090d16';
-        ctx.fillRect(33 - recoil, -8, 3, 4);
-        ctx.fillRect(33 - recoil, 4, 3, 4);
-
-      } else if (isPlayer && currentAmmoId === 'RICOCHET') {
-        // 2. ĐẠN NẢY (RICOCHET): Thân nòng gọn + đầu nòng vát lăng kính góc 45 độ
+        ctx.rotate(swing2);
+        ctx.fillStyle = '#4ade80';
         ctx.beginPath();
-        ctx.roundRect(8 - recoil, -4.5, 27, 9, 2);
+        ctx.roundRect(0, -3, 15, 6, 2);
         ctx.fill();
         ctx.stroke();
 
-        // Đầu nòng vát cạnh kiểu lăng kính phản xạ
-        ctx.fillStyle = tipColor;
+        ctx.translate(15, 0);
+        ctx.fillStyle = '#dcfce7';
         ctx.beginPath();
-        ctx.moveTo(33 - recoil, -7.5);
-        ctx.lineTo(42 - recoil, -4);
-        ctx.lineTo(42 - recoil, 4);
-        ctx.lineTo(33 - recoil, 7.5);
+        ctx.arc(3, 0, 7, -Math.PI * 0.78, Math.PI * 0.78);
+        ctx.lineTo(1, 3.5);
+        ctx.lineTo(6, 3.5);
+        ctx.lineTo(6, -3.5);
+        ctx.lineTo(1, -3.5);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
+        ctx.restore();
 
-      } else if (isPlayer && currentAmmoId === 'EMP') {
-        // 3. ĐẠN XUYÊN GIÁP (EMP): Nòng Railgun siêu dài, thanh mảnh + các vòng gia tốc
-        ctx.beginPath();
-        ctx.roundRect(8 - recoil, -3.5, 39, 7, 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // 3 vòng cuộn gia tốc dọc thân nòng
-        ctx.fillStyle = tipColor;
-        [18, 27, 36].forEach((rx) => {
-          ctx.fillRect(rx - recoil, -6, 3, 12);
-          ctx.strokeRect(rx - recoil, -6, 3, 12);
-        });
-
-        // Mũi nhọn xuyên giáp ở đầu nòng
-        ctx.beginPath();
-        ctx.moveTo(46 - recoil, -4.5);
-        ctx.lineTo(51 - recoil, 0);
-        ctx.lineTo(46 - recoil, 4.5);
-        ctx.closePath();
-        ctx.fill();
-
-      } else if (isPlayer && currentAmmoId === 'SCATTER') {
-        // 4. ĐẠN CHÙM (SCATTER): Nòng shotgun loe rộng hình phễu ra phía trước
-        ctx.beginPath();
-        ctx.moveTo(8 - recoil, -4.5);
-        ctx.lineTo(38 - recoil, -9.5);
-        ctx.lineTo(38 - recoil, 9.5);
-        ctx.lineTo(8 - recoil, 4.5);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Viền miệng nòng loe & 3 rãnh chia chùm đạn
-        ctx.fillStyle = tipColor;
-        ctx.fillRect(35 - recoil, -9.5, 4, 19);
-        ctx.fillStyle = '#090d16';
-        ctx.fillRect(35 - recoil, -5, 4, 1.8);
-        ctx.fillRect(35 - recoil, -0.9, 4, 1.8);
-        ctx.fillRect(35 - recoil, 3.2, 4, 1.8);
-
-      } else if (isPlayer && currentAmmoId === 'JAMMER') {
-        // 5. ĐẠN NHIỄU TỪ (JAMMER): Nòng chĩa đôi 2 thanh phát sóng song song
-        // Bệ chia nòng
-        ctx.beginPath();
-        ctx.roundRect(8 - recoil, -7.5, 10, 15, 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // 2 thanh ray phát sóng song song trên & dưới
-        ctx.beginPath();
-        ctx.roundRect(16 - recoil, -7.5, 25, 4.2, 1.5);
-        ctx.roundRect(16 - recoil, 3.3, 25, 4.2, 1.5);
-        ctx.fill();
-        ctx.stroke();
-
-        // Lõi phát xung ở khe giữa + 2 đầu phát sóng
-        ctx.fillStyle = tipColor;
-        ctx.fillRect(18 - recoil, -1.5, 16, 3);
-        ctx.fillRect(38 - recoil, -8, 4, 5);
-        ctx.fillRect(38 - recoil, 3, 4, 5);
-
-      } else if (isPlayer && currentAmmoId === 'INCENDIARY') {
-        // 6. ĐẠN LỬA (NAPALM): Nòng phun lửa có lỗ tản nhiệt & bình dẫn nhiên liệu cam
-        ctx.beginPath();
-        ctx.roundRect(8 - recoil, -6, 28, 12, 3);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#f97316';
-        ctx.fillRect(14 - recoil, -7.5, 12, 15);
-        ctx.fillStyle = tipColor;
-        ctx.beginPath();
-        ctx.roundRect(34 - recoil, -7.5, 7, 15, 2);
-        ctx.fill();
-        ctx.stroke();
-
-      } else if (isPlayer && currentAmmoId === 'LIGHTNING') {
-        // 7. ĐẠN SÉT (ARC): Nòng cuộn Tesla với 3 vòng đồng phát điện
-        ctx.beginPath();
-        ctx.roundRect(8 - recoil, -4, 32, 8, 2);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.strokeStyle = '#38bdf8';
+        // Tháp điều khiển màu xanh lá của xe sửa chữa
+        ctx.fillStyle = '#14532d';
+        ctx.strokeStyle = '#4ade80';
         ctx.lineWidth = 2.5;
-        [17, 25, 33].forEach((rx) => {
-          ctx.beginPath();
-          ctx.moveTo(rx - recoil, -7.5);
-          ctx.lineTo(rx - recoil, 7.5);
-          ctx.stroke();
-        });
-
-        ctx.fillStyle = '#7dd3fc';
         ctx.beginPath();
-        ctx.arc(41 - recoil, 0, 4, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (isPlayer && currentAmmoId === 'LASER') {
-        // 8. ĐẠN LAZER (BEAM): Nòng quang học đôi với lõi pha lê đỏ phát sáng
-        ctx.beginPath();
-        ctx.roundRect(8 - recoil, -6.5, 34, 4, 1.5);
-        ctx.roundRect(8 - recoil, 2.5, 34, 4, 1.5);
+        ctx.arc(0, 0, 13, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
-        // Lõi tụ năng lượng màu đỏ ở giữa khe nòng
-        const chargeRatio = tank.laserCharging ? clamp(tank.laserChargeTime / 5.0, 0.2, 1) : 0.45;
-        ctx.fillStyle = '#ef4444';
-        ctx.shadowColor = '#ef4444';
-        ctx.shadowBlur = 10 * chargeRatio;
-        ctx.fillRect(12 - recoil, -2, 28, 4);
-        ctx.shadowBlur = 0;
-
-        // Thấu kính hội tụ ở đầu nòng
-        ctx.fillStyle = '#fca5a5';
-        ctx.beginPath();
-        ctx.arc(43 - recoil, 0, 4.5, 0, Math.PI * 2);
-        ctx.fill();
-
-      } else if (isPlayer && currentAmmoId === 'HOMING') {
-        // 9. ĐẠN ĐUỔI (HOMING): Bệ phóng tên lửa có cánh dẫn hướng & đầu dò ngọc bích
-        ctx.beginPath();
-        ctx.roundRect(8 - recoil, -6.5, 28, 13, 2.5);
-        ctx.fill();
-        ctx.stroke();
-
-        // 2 cánh ổn định 2 bên thân nòng
-        ctx.fillStyle = turretFill;
-        ctx.fillRect(16 - recoil, -9, 10, 2.5);
-        ctx.fillRect(16 - recoil, 6.5, 10, 2.5);
-
-        // Đầu phóng dẫn đường màu xanh ngọc
-        ctx.fillStyle = '#2dd4bf';
-        ctx.beginPath();
-        ctx.roundRect(34 - recoil, -5.5, 7, 11, 2);
-        ctx.fill();
-        ctx.stroke();
+        ctx.fillStyle = '#4ade80';
+        ctx.fillRect(-5, -1.8, 10, 3.6);
+        ctx.fillRect(-1.8, -5, 3.6, 10);
 
       } else {
-        // ĐẠN THƯỜNG (NORMAL) & XE ĐỊCH: Nòng tiêu chuẩn
+        // 2. VẼ NÒNG PHÁO THEO LOẠI ĐẠN (DÙNG CHUNG CHO NGƯỜI CHƠI & KẺ ĐỊCH)
+        ctx.fillStyle = activeBarrelColor;
+        ctx.strokeStyle = '#090d16';
+        ctx.lineWidth = 2;
+
+        if (currentAmmoId === 'EXPLOSIVE') {
+          // ĐẠN NỔ (HE): Nòng cối cỡ lớn + loa hãm đầu nòng
+          ctx.beginPath();
+          ctx.roundRect(8 - recoil, -7, 24, 14, 3);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = activeTurretFill;
+          ctx.fillRect(14 - recoil, -8, 6, 16);
+
+          ctx.fillStyle = activeTipColor;
+          ctx.beginPath();
+          ctx.roundRect(30 - recoil, -9.5, 10, 19, 2.5);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#090d16';
+          ctx.fillRect(33 - recoil, -8, 3, 4);
+          ctx.fillRect(33 - recoil, 4, 3, 4);
+
+        } else if (currentAmmoId === 'RICOCHET') {
+          // ĐẠN NẢY (RICOCHET): Đầu nòng vát lăng kính 45 độ
+          ctx.beginPath();
+          ctx.roundRect(8 - recoil, -4.5, 27, 9, 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = activeTipColor;
+          ctx.beginPath();
+          ctx.moveTo(33 - recoil, -7.5);
+          ctx.lineTo(42 - recoil, -4);
+          ctx.lineTo(42 - recoil, 4);
+          ctx.lineTo(33 - recoil, 7.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+        } else if (currentAmmoId === 'EMP') {
+          // ĐẠN XUYÊN GIÁP (EMP): Nòng Railgun dài + 3 vòng gia tốc
+          ctx.beginPath();
+          ctx.roundRect(8 - recoil, -3.5, 39, 7, 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = activeTipColor;
+          [18, 27, 36].forEach((rx) => {
+            ctx.fillRect(rx - recoil, -6, 3, 12);
+            ctx.strokeRect(rx - recoil, -6, 3, 12);
+          });
+
+          ctx.beginPath();
+          ctx.moveTo(46 - recoil, -4.5);
+          ctx.lineTo(51 - recoil, 0);
+          ctx.lineTo(46 - recoil, 4.5);
+          ctx.closePath();
+          ctx.fill();
+
+        } else if (currentAmmoId === 'SCATTER') {
+          // ĐẠN CHÙM (SCATTER): Nòng shotgun loe hình phễu
+          ctx.beginPath();
+          ctx.moveTo(8 - recoil, -4.5);
+          ctx.lineTo(38 - recoil, -9.5);
+          ctx.lineTo(38 - recoil, 9.5);
+          ctx.lineTo(8 - recoil, 4.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = activeTipColor;
+          ctx.fillRect(35 - recoil, -9.5, 4, 19);
+          ctx.fillStyle = '#090d16';
+          ctx.fillRect(35 - recoil, -5, 4, 1.8);
+          ctx.fillRect(35 - recoil, -0.9, 4, 1.8);
+          ctx.fillRect(35 - recoil, 3.2, 4, 1.8);
+
+        } else if (currentAmmoId === 'JAMMER' || currentAmmoId === 'SLOW') {
+          // ĐẠN NHIỄU TỪ / ĐẠN LÀM CHẬM: Nòng chĩa đôi 2 thanh ray song song
+          ctx.beginPath();
+          ctx.roundRect(8 - recoil, -7.5, 10, 15, 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.roundRect(16 - recoil, -7.5, 25, 4.2, 1.5);
+          ctx.roundRect(16 - recoil, 3.3, 25, 4.2, 1.5);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = activeTipColor;
+          ctx.fillRect(18 - recoil, -1.5, 16, 3);
+          ctx.fillRect(38 - recoil, -8, 4, 5);
+          ctx.fillRect(38 - recoil, 3, 4, 5);
+
+        } else if (currentAmmoId === 'INCENDIARY') {
+          // ĐẠN LỬA (NAPALM): Nòng phun lửa có bình dẫn nhiên liệu
+          ctx.beginPath();
+          ctx.roundRect(8 - recoil, -6, 28, 12, 3);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#f97316';
+          ctx.fillRect(14 - recoil, -7.5, 12, 15);
+          ctx.fillStyle = activeTipColor;
+          ctx.beginPath();
+          ctx.roundRect(34 - recoil, -7.5, 7, 15, 2);
+          ctx.fill();
+          ctx.stroke();
+
+        } else if (currentAmmoId === 'LIGHTNING') {
+          // ĐẠN SÉT (ARC): Nòng cuộn Tesla 3 vòng phát điện
+          ctx.beginPath();
+          ctx.roundRect(8 - recoil, -4, 32, 8, 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.5;
+          [17, 25, 33].forEach((rx) => {
+            ctx.beginPath();
+            ctx.moveTo(rx - recoil, -7.5);
+            ctx.lineTo(rx - recoil, 7.5);
+            ctx.stroke();
+          });
+
+          ctx.fillStyle = '#7dd3fc';
+          ctx.beginPath();
+          ctx.arc(41 - recoil, 0, 4, 0, Math.PI * 2);
+          ctx.fill();
+
+        } else if (currentAmmoId === 'LASER') {
+          // ĐẠN LAZER (BEAM): Nòng quang học đôi lõi pha lê đỏ
+          ctx.beginPath();
+          ctx.roundRect(8 - recoil, -6.5, 34, 4, 1.5);
+          ctx.roundRect(8 - recoil, 2.5, 34, 4, 1.5);
+          ctx.fill();
+          ctx.stroke();
+
+          const chargeRatio = tank.laserCharging ? clamp(tank.laserChargeTime / 5.0, 0.2, 1) : 0.45;
+          ctx.fillStyle = '#ef4444';
+          ctx.shadowColor = '#ef4444';
+          ctx.shadowBlur = 10 * chargeRatio;
+          ctx.fillRect(12 - recoil, -2, 28, 4);
+          ctx.shadowBlur = 0;
+
+          ctx.fillStyle = '#fca5a5';
+          ctx.beginPath();
+          ctx.arc(43 - recoil, 0, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+        } else if (currentAmmoId === 'HOMING') {
+          // ĐẠN ĐUỔI (HOMING): Bệ phóng tên lửa có 2 cánh ổn định
+          ctx.beginPath();
+          ctx.roundRect(8 - recoil, -6.5, 28, 13, 2.5);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = activeTurretFill;
+          ctx.fillRect(16 - recoil, -9, 10, 2.5);
+          ctx.fillRect(16 - recoil, 6.5, 10, 2.5);
+
+          ctx.fillStyle = activeTipColor;
+          ctx.beginPath();
+          ctx.roundRect(34 - recoil, -5.5, 7, 11, 2);
+          ctx.fill();
+          ctx.stroke();
+
+        } else {
+          // ĐẠN THƯỜNG (NORMAL): Nòng tiêu chuẩn
+          ctx.beginPath();
+          ctx.roundRect(8 - recoil, -5, 32, 10, 3);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = activeTipColor;
+          ctx.fillRect(35 - recoil, -6, 6, 12);
+        }
+
+        // 3. LUÔN VẼ TRỤ THÁP PHÁO TRÒN Ở GỐC NÒNG (KHẮC PHỤC LỖI MẤT TRỤ PHÁO)
+        const turretRadius = (!isPlayer && !isClone && tank.isHeavy) ? 17 : 15;
+        ctx.fillStyle = activeTurretFill;
+        ctx.strokeStyle = activeBarrelColor;
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.roundRect(8 - recoil, -5, 32, 10, 3);
+        ctx.arc(0, 0, turretRadius, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = tipColor;
-        ctx.fillRect(35 - recoil, -6, 6, 12);
+        // Nắp chỉ huy trên đỉnh tháp pháo
+        ctx.fillStyle = isClone ? '#67e8f9' : activeBarrelColor;
+        ctx.beginPath();
+        ctx.arc(-2, 0, 5, 0, Math.PI * 2);
+        ctx.fill();
       }
-
-      // Tháp pháo tròn (giữ nguyên màu xanh lá)
-      ctx.fillStyle = turretFill;
-      ctx.strokeStyle = barrelColor;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(0, 0, isPlayer ? 15 : (tank.isHeavy ? 17 : 14), 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = isClone ? '#67e8f9' : (isPlayer ? '#22c55e' : '#ef4444');
-      ctx.beginPath();
-      ctx.arc(-2, 0, 5, 0, Math.PI * 2);
-      ctx.fill();
 
       ctx.restore();
 
@@ -5922,9 +6415,48 @@
       }
 
       if (!isPlayer && !isClone) {
+        // Vòng quét nhiệt vàng cam quanh Xe Quét Nhiệt
+        if (tank.enemyType === 'THERMAL' && tank.jammedTimer <= 0 && tank.stunTimer <= 0) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.25)';
+          ctx.setLineDash([8, 8]);
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, 270, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Tia hồi máu xanh lá nối từ Xe Hồi Máu tới đồng đội
+        if (tank.enemyType === 'MEDIC' && tank.healTarget && dist(tank.x, tank.y, tank.healTarget.x, tank.healTarget.y) <= 95) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(74, 222, 128, 0.85)';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(tank.healTarget.x - tank.x, tank.healTarget.y - tank.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Nhãn nhận diện loại xe đặc biệt
+        const roleLabels = {
+          SPECIAL_AMMO: `🎯 ${tank.specialAmmo}`,
+          KAMIKAZE: '💣 TỰ SÁT',
+          THERMAL: '📡 QUÉT NHIỆT',
+          MEDIC: '✚ HỒI MÁU'
+        };
+        if (roleLabels[tank.enemyType]) {
+          ctx.fillStyle = enemyStroke;
+          ctx.font = 'bold 10px Chakra Petch';
+          ctx.textAlign = 'center';
+          ctx.fillText(roleLabels[tank.enemyType], 0, -tank.radius - 20);
+        }
+
         ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
         ctx.fillRect(-20, -tank.radius - 14, 40, 5);
-        ctx.fillStyle = '#f43f5e';
+        ctx.fillStyle = enemyStroke;
         ctx.fillRect(-20, -tank.radius - 14, 40 * (tank.hp / tank.maxHp), 5);
 
         // Jammed Visual Effect (Purple Electric Ring + Label)
@@ -6305,26 +6837,71 @@
 
     // Vẽ Vùng Lửa Cháy diện rộng trên mặt đất
       for (const fz of fireZones) {
-        const alpha = Math.min(1, fz.life / 0.6);
+        const alpha = Math.min(1, fz.life / 0.4);
         const flicker = Math.sin(performance.now() * 0.02 + fz.x) * 4;
         ctx.save();
         ctx.globalAlpha = alpha;
 
         const grad = ctx.createRadialGradient(fz.x, fz.y, 10, fz.x, fz.y, fz.r + flicker);
-        grad.addColorStop(0, 'rgba(253, 224, 71, 0.45)');
-        grad.addColorStop(0.55, 'rgba(249, 115, 22, 0.35)');
-        grad.addColorStop(1, 'rgba(234, 88, 12, 0)');
+        if (fz.isOilFire) {
+          // Màu đỏ đậm đặc trưng của lửa dầu
+          grad.addColorStop(0, 'rgba(220, 38, 38, 0.78)');
+          grad.addColorStop(0.55, 'rgba(153, 27, 27, 0.65)');
+          grad.addColorStop(1, 'rgba(127, 29, 29, 0)');
+        } else {
+          // Màu cam sáng của Đạn Lửa
+          grad.addColorStop(0, 'rgba(253, 224, 71, 0.45)');
+          grad.addColorStop(0.55, 'rgba(249, 115, 22, 0.35)');
+          grad.addColorStop(1, 'rgba(234, 88, 12, 0)');
+        }
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(fz.x, fz.y, fz.r + flicker, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = 'rgba(251, 146, 60, 0.65)';
+        ctx.strokeStyle = fz.isOilFire ? 'rgba(239, 68, 68, 0.9)' : 'rgba(251, 146, 60, 0.65)';
         ctx.lineWidth = 2.5;
         ctx.setLineDash([10, 6]);
         ctx.beginPath();
         ctx.arc(fz.x, fz.y, fz.r, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.restore();
+      }
+
+      // Vẽ Object Bình Dầu (Thùng phuy đỏ cảnh báo cháy nổ)
+      for (const ob of oilBarrels) {
+        ctx.save();
+        ctx.translate(ob.x, ob.y);
+
+        // Bóng đổ
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        ctx.beginPath();
+        ctx.arc(4, 5, ob.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Thân thùng phuy đỏ đậm
+        ctx.fillStyle = '#dc2626';
+        ctx.strokeStyle = '#7f1d1d';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, ob.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Viền gân thép trên nắp thùng
+        ctx.strokeStyle = '#fca5a5';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, ob.r * 0.65, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Biểu tượng ngọn lửa vàng cảnh báo ở giữa
+        ctx.fillStyle = '#facc15';
+        ctx.font = 'bold 12px "Chakra Petch", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🔥', 0, 1);
+
         ctx.restore();
       }
 
@@ -6935,6 +7512,19 @@
       } else if (curAmmo === 'JAMMER') {
         hudTankCtx.fillRect(10, -6, 23, 3.5);
         hudTankCtx.fillRect(10, 2.5, 23, 3.5);
+      } else if (curAmmo === 'LASER') {
+        hudTankCtx.fillRect(10, -5.5, 26, 3);
+        hudTankCtx.fillRect(10, 2.5, 26, 3);
+        hudTankCtx.fillStyle = '#ef4444';
+        hudTankCtx.fillRect(12, -1.5, 22, 3);
+      } else if (curAmmo === 'HOMING') {
+        hudTankCtx.fillRect(10, -5, 22, 10);
+        hudTankCtx.fillStyle = '#2dd4bf';
+        hudTankCtx.fillRect(29, -4, 6, 8);
+      } else if (curAmmo === 'INCENDIARY' || curAmmo === 'LIGHTNING') {
+        hudTankCtx.fillRect(10, -4.5, 24, 9);
+        hudTankCtx.fillStyle = curAmmo === 'INCENDIARY' ? '#f97316' : '#38bdf8';
+        hudTankCtx.fillRect(28, -5.5, 6, 11);
       } else {
         hudTankCtx.fillRect(10, -4, 24, 8);
         hudTankCtx.fillStyle = '#86efac';
@@ -7184,6 +7774,12 @@
     }
 
     // --- EVENT LISTENERS ---
+    document.getElementById('storyBtn').addEventListener('click', () => {
+      sfx.uiTick();
+      triggerRumble(90, 0.3, 0.2, 2);
+      alert('🚧 Đang cập nhật game! Chế độ Story Mode sẽ sớm ra mắt.');
+    });
+
     document.getElementById('startBtn').addEventListener('click', () => {
       sfx.uiConfirm();
       controlsModal.classList.remove('hidden');
@@ -7217,7 +7813,7 @@
     });
     const closeLoadout = () => {
       loadoutModal.classList.add('hidden');
-      uiNav.focusIndex = 1;
+      uiNav.focusIndex = 3; // Trỏ đúng về nút LOADOUT
       refreshUIFocus();
     };
     document.getElementById('closeLoadoutBtn').addEventListener('click', closeLoadout);
@@ -7280,7 +7876,7 @@
           document.getElementById('practiceArmoryPanel').classList.remove('hidden');
         }
       } else if (gameState === 'MENU') {
-        uiNav.focusIndex = 2;
+        uiNav.focusIndex = 4; // Trỏ đúng về nút SETTINGS
       }
       refreshUIFocus();
     };
