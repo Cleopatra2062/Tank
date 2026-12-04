@@ -960,7 +960,7 @@
   <!-- ========================================================= -->
   <div id="gameOverModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
     <div class="glass-panel max-w-2xl w-full rounded-3xl p-6 sm:p-8 shadow-2xl border border-rose-500/40">
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pb-5 mb-5 border-b border-slate-800">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pb-4 mb-4 border-b border-slate-800">
         <div class="flex items-center gap-4 text-center sm:text-left">
           <div class="text-4xl">💥</div>
           <div>
@@ -970,6 +970,48 @@
         </div>
         <div class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 text-[11px] font-tactical text-amber-300 whitespace-nowrap">
           Gạt <span class="ps-btn mx-1">← / →</span> để chuyển nút
+        </div>
+      </div>
+
+      <!-- BẢNG SO SÁNH HIỆN TẠI & CAO NHẤT (WAVE MODE) -->
+      <div id="waveGameOverStatsBox" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5 font-tactical">
+        <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-700/80">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-2">📊 TRẬN HIỆN TẠI</div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-slate-950/80 rounded-xl py-2 px-1">
+              <div class="text-[10px] text-slate-400">WAVE</div>
+              <div id="goCurWave" class="font-extrabold text-sm text-emerald-400">1</div>
+            </div>
+            <div class="bg-slate-950/80 rounded-xl py-2 px-1">
+              <div class="text-[10px] text-slate-400">THỜI GIAN</div>
+              <div id="goCurTime" class="font-extrabold text-sm text-sky-300">00:00</div>
+            </div>
+            <div class="bg-slate-950/80 rounded-xl py-2 px-1">
+              <div class="text-[10px] text-slate-400">TIÊU DIỆT</div>
+              <div id="goCurKills" class="font-extrabold text-sm text-rose-400">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-amber-500/40">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">🏆 KỶ LỤC CAO NHẤT</span>
+            <span id="goNewRecordBadge" class="hidden px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-extrabold text-[10px]">MỚI!</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-slate-950/80 rounded-xl py-2 px-1">
+              <div class="text-[10px] text-slate-400">WAVE</div>
+              <div id="goBestWave" class="font-extrabold text-sm text-emerald-400">1</div>
+            </div>
+            <div class="bg-slate-950/80 rounded-xl py-2 px-1">
+              <div class="text-[10px] text-slate-400">THỜI GIAN</div>
+              <div id="goBestTime" class="font-extrabold text-sm text-sky-300">00:00</div>
+            </div>
+            <div class="bg-slate-950/80 rounded-xl py-2 px-1">
+              <div class="text-[10px] text-slate-400">TIÊU DIỆT</div>
+              <div id="goBestKills" class="font-extrabold text-sm text-rose-400">0</div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -2617,22 +2659,74 @@
     function getWaveLeaderboard() {
       try {
         const raw = localStorage.getItem(LEADERBOARD_STORAGE_KEY);
-        const list = raw ? JSON.parse(raw) : [];
-        return Array.isArray(list) ? list : [];
-      } catch {
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(parsed)) return [];
+
+        // Tự động dọn dẹp dữ liệu cũ: mỗi tài khoản chỉ giữ lại 1 kỷ lục cao nhất
+        const bestByUser = new Map();
+        for (const item of parsed) {
+          if (!item || !item.name) continue;
+          const key = item.name.trim().toLowerCase();
+          const normalized = {
+            name: item.name.trim(),
+            wave: Number(item.wave) || 1,
+            time: Math.floor(Number(item.time) || 0),
+            kills: Number(item.kills) || 0,
+            savedAt: item.savedAt || Date.now()
+          };
+          const existing = bestByUser.get(key);
+          if (!existing || isBetterWaveRecord(normalized, existing)) {
+            bestByUser.set(key, normalized);
+          }
+        }
+
+        const cleaned = Array.from(bestByUser.values()).sort((a, b) => {
+          if (b.wave !== a.wave) return b.wave - a.wave;
+          if (b.time !== a.time) return b.time - a.time;
+          if (b.kills !== a.kills) return b.kills - a.kills;
+          return a.savedAt - b.savedAt;
+        }).slice(0, 10);
+
+        // Nếu phát hiện có dữ liệu trùng vừa được dọn thì lưu đè lại luôn
+        if (cleaned.length !== parsed.length) {
+          localStorage.setItem(LEADERBOARD_STORAGE_KEY, JSON.stringify(cleaned));
+        }
+
+        return cleaned;
+      } catch (e) {
         return [];
       }
     }
 
+    function isBetterWaveRecord(newRec, oldRec) {
+      if (newRec.wave !== oldRec.wave) return newRec.wave > oldRec.wave;
+      if (newRec.time !== oldRec.time) return newRec.time > oldRec.time;
+      return newRec.kills > oldRec.kills;
+    }
+
     function recordWaveLeaderboardEntry(name, waveReached, survivalTime, kills) {
       const list = getWaveLeaderboard();
-      list.push({
-        name: name || 'UNKNOWN',
+      const playerName = (name || 'UNKNOWN').trim();
+      const newEntry = {
+        name: playerName,
         wave: Number(waveReached) || 1,
-        time: Math.floor(Number(survivalTime) || 0), // Làm tròn giây để so sánh trùng chính xác
+        time: Math.floor(Number(survivalTime) || 0),
         kills: Number(kills) || 0,
         savedAt: Date.now()
-      });
+      };
+
+      const existingIdx = list.findIndex(
+        (item) => item.name.toLowerCase() === playerName.toLowerCase()
+      );
+
+      if (existingIdx !== -1) {
+        // Chỉ ghi đè nếu kỷ lục mới cao hơn kỷ lục cũ của tài khoản này
+        if (isBetterWaveRecord(newEntry, list[existingIdx])) {
+          list[existingIdx] = newEntry;
+        }
+      } else {
+        list.push(newEntry);
+      }
 
       // Sắp xếp: 1. Số wave giảm dần -> 2. Thời gian giảm dần -> 3. Tiêu diệt giảm dần -> 4. Lưu trước nằm trước
       list.sort((a, b) => {
@@ -3064,8 +3158,8 @@
     }
 
     // --- SPAWN ENEMY WAVE ---
-    function spawnWave(waveNum) {
-      enemies = [];
+    function spawnWave(waveNum, keepRemainingMedics = false) {
+      enemies = keepRemainingMedics ? enemies.filter((e) => e.enemyType === 'MEDIC') : [];
       lockedTarget = null;
       const count = 4 + waveNum;
       for (let i = 0; i < count; i++) {
@@ -4722,9 +4816,37 @@
         spawnExplosion(player.x, player.y, '#22c55e', 40);
         gameState = 'GAMEOVER';
         lockedTarget = null;
+
+        const statsBox = document.getElementById('waveGameOverStatsBox');
         if (!isPracticeMode) {
+          const curTimeSec = Math.floor(waveElapsedTime);
+          const prevBoard = getWaveLeaderboard();
+          const prevBest = prevBoard.find(
+            (item) => currentUser && item.name.toLowerCase() === currentUser.toLowerCase()
+          );
+
           recordWaveLeaderboardEntry(currentUser, wave, waveElapsedTime, waveKills);
+
+          const updatedBoard = getWaveLeaderboard();
+          const bestRec = updatedBoard.find(
+            (item) => currentUser && item.name.toLowerCase() === currentUser.toLowerCase()
+          ) || { wave, time: curTimeSec, kills: waveKills };
+
+          const isNewBest = !prevBest || isBetterWaveRecord({ wave, time: curTimeSec, kills: waveKills }, prevBest);
+
+          statsBox.classList.remove('hidden');
+          document.getElementById('goCurWave').textContent = `WAVE ${wave}`;
+          document.getElementById('goCurTime').textContent = formatSurvivalTime(curTimeSec);
+          document.getElementById('goCurKills').textContent = waveKills;
+
+          document.getElementById('goBestWave').textContent = `WAVE ${bestRec.wave}`;
+          document.getElementById('goBestTime').textContent = formatSurvivalTime(bestRec.time);
+          document.getElementById('goBestKills').textContent = bestRec.kills;
+          document.getElementById('goNewRecordBadge').classList.toggle('hidden', !isNewBest);
+        } else {
+          statsBox.classList.add('hidden');
         }
+
         document.getElementById('finalStatsText').textContent =
           `Wave ${wave} • Thời gian: ${formatSurvivalTime(waveElapsedTime)} • Tiêu diệt: ${waveKills} (${score} điểm)`;
         gameOverModal.classList.remove('hidden');
@@ -5897,26 +6019,26 @@
             continue;
           }
 
-          // Kiểm tra Dash né đạn đúng lúc (Perfect Dash Dodge)
-          if (player.jumpTimer <= 0 && player.dashTimer > 0 && dist(b.x, b.y, player.x, player.y) < player.radius + 14) {
-            spawnExplosion(b.x, b.y, '#38bdf8', 14);
+          // Khi đạn đến gần khoảng cách hợp lý (radius + 38px) và đang Dash -> phá hủy đạn, không gây sát thương
+          const dashInterceptRadius = player.radius + 38;
+          if (player.jumpTimer <= 0 && player.dashTimer > 0 && dist(b.x, b.y, player.x, player.y) <= dashInterceptRadius) {
+            spawnExplosion(b.x, b.y, '#38bdf8', 16);
             sfx.parry();
             triggerRumble(140, 0.6, 0.5, 3);
-            bullets.splice(i, 1); // Phá hủy/né thoát viên đạn vừa suýt trúng
+            bullets.splice(i, 1); // Phá hủy viên đạn ngay lập tức, ngăn không cho gây sát thương
 
             if (!player.dashParryRewarded) {
               player.dashParryRewarded = true;
               if (player.armor < player.maxArmor) {
                 healPlayerSection('ARMOR', 1);
                 spawnFloatingText(player.x, player.y - 34, '+1 GIÁP (DASH DODGE)', '#38bdf8');
-                showToast('🛡 NÉ ĐẠN HOÀN HẢO! +1 GIÁP ĐỊNH HƯỚNG!', 1500);
+                showToast('🛡 PHÁ HỦY ĐẠN KHI DASH! +1 GIÁP ĐỊNH HƯỚNG!', 1500);
               } else {
-                // Nếu đang full giáp -> cộng 15% Overdrive (chỉ cộng nếu không đang bật/cooldown)
                 if (player.overdriveTimer <= 0 && player.overdriveCooldown <= 0) {
                   player.overdriveCharge = Math.min(100, player.overdriveCharge + 15);
                 }
                 spawnFloatingText(player.x, player.y - 34, '+15% OVERDRIVE', '#c084fc');
-                showToast('⚡ FULL GIÁP! NÉ ĐẠN CỘNG +15% LÕI QUÁ TẢI!', 1500);
+                showToast('⚡ PHÁ HỦY ĐẠN KHI DASH! +15% LÕI QUÁ TẢI!', 1500);
               }
               updateHUD();
             }
@@ -5957,11 +6079,12 @@
         if (treadMarks[i].life <= 0) treadMarks.splice(i, 1);
       }
 
-      if (!isPracticeMode && enemies.length === 0) {
+      const onlyMedicsLeft = enemies.length > 0 && enemies.every((e) => e.enemyType === 'MEDIC');
+      if (!isPracticeMode && (enemies.length === 0 || onlyMedicsLeft)) {
         wave++;
         healPlayerSection('ARMOR', 2);
         healPlayerSection('HP', 1);
-        spawnWave(wave);
+        spawnWave(wave, true); // Giữ lại xe hồi máu còn sót lại vào wave mới
         showToast(`🔥 WAVE ${wave} BẮT ĐẦU! (+2 GIÁP, +1 SỬA CHỮA)`, 2200);
         sfx.parry();
       }
