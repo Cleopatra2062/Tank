@@ -475,6 +475,9 @@
         <button id="openLoadoutBtn" data-nav="menu" class="relative w-full py-3.5 px-6 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 border border-amber-400/60 text-amber-300 font-tactical font-extrabold text-base tracking-wide transition cursor-pointer shadow-[0_0_15px_rgba(245,158,11,0.2)]">
           🛠 LOADOUT (TRANG BỊ XE TĂNG)
         </button>
+        <button id="openLeaderboardBtn" data-nav="menu" class="relative w-full py-3 px-6 rounded-2xl bg-yellow-500/20 hover:bg-yellow-500/30 active:scale-95 border border-yellow-400/60 text-yellow-300 font-tactical font-extrabold text-sm tracking-wide transition cursor-pointer shadow-[0_0_15px_rgba(234,179,8,0.2)]">
+          🏆 BẢNG XẾP HẠNG WAVE MODE
+        </button>
         <button id="openSettingsBtn" data-nav="menu" class="relative w-full py-3 px-6 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-600 text-white font-tactical font-bold text-sm tracking-wide transition cursor-pointer">
           ⚙ SETTINGS (CHẾ ĐỘ LÁI & RUNG)
         </button>
@@ -909,6 +912,45 @@
         <span><span class="ps-btn">↑/↓</span> Chọn hành động</span>
         <span><span class="ps-btn">←/→</span> Chuyển nút dưới</span>
         <span><span class="ps-btn">✕</span> Gán / Chọn</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- WAVE MODE LEADERBOARD MODAL (TOP 10)                      -->
+  <!-- ========================================================= -->
+  <div id="leaderboardModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md">
+    <div class="glass-panel max-w-2xl w-full rounded-3xl p-6 sm:p-7 shadow-2xl border border-yellow-500/40 max-h-[90vh] flex flex-col justify-between relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-yellow-400 via-amber-500 to-emerald-400"></div>
+
+      <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-700/80">
+        <div>
+          <span class="text-[11px] font-tactical font-bold uppercase tracking-widest text-yellow-400">VINH DANH CHỈ HUY XUẤT SẮC</span>
+          <h2 class="font-tactical font-extrabold text-2xl text-white">🏆 BẢNG XẾP HẠNG WAVE MODE (TOP 10)</h2>
+        </div>
+        <button id="closeLeaderboardBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="overflow-y-auto rounded-2xl border border-slate-800 bg-slate-900/85">
+        <table class="w-full text-left border-collapse font-tactical text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-950/90 text-slate-400 border-b border-slate-800 uppercase text-[11px]">
+              <th class="py-3 px-3 text-center w-14">Hạng</th>
+              <th class="py-3 px-3">Tên chỉ huy</th>
+              <th class="py-3 px-3 text-center text-emerald-400">Số Wave</th>
+              <th class="py-3 px-3 text-center text-sky-400">Thời gian</th>
+              <th class="py-3 px-3 text-center text-rose-400">Tiêu diệt</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardTableBody" class="divide-y divide-slate-800/80"></tbody>
+        </table>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
+        <span class="text-[11px] font-tactical text-slate-400">Ưu tiên: Số Wave ▸ Thời gian ▸ Tiêu diệt</span>
+        <button id="doneLeaderboardBtn" data-nav="leaderboard" type="button" class="relative px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-tactical font-extrabold text-xs tracking-wider cursor-pointer">
+          ✓ ĐÓNG [○]
+        </button>
       </div>
     </div>
   </div>
@@ -1545,9 +1587,68 @@
     // --- ACCOUNT STORAGE & AUTH SYSTEM ---
     const USERS_STORAGE_KEY = 'irontread_registered_users_v1';
     const SESSION_STORAGE_KEY = 'irontread_auth_session_v1';
+    const USER_PROFILE_PREFIX = 'irontread_user_profile_v1_';
     const REMEMBER_DURATION_MS = 30 * 60 * 1000; // 30 phút
     let currentUser = null;
     let authTab = 'LOGIN';
+
+    function saveUserProfileData() {
+      if (!currentUser) return;
+      const key = USER_PROFILE_PREFIX + currentUser.toLowerCase();
+      const profile = {
+        loadout: { ...playerLoadout },
+        settings: { ...settings },
+        bindings: {
+          CONSOLE: { ...customBindings.CONSOLE },
+          KBM: { ...customBindings.KBM }
+        }
+      };
+      localStorage.setItem(key, JSON.stringify(profile));
+    }
+
+    function loadUserProfileData(username) {
+      if (!username) return;
+      const key = USER_PROFILE_PREFIX + username.toLowerCase();
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return;
+        const profile = JSON.parse(raw);
+
+        if (profile.loadout) {
+          Object.assign(playerLoadout, profile.loadout);
+        }
+        if (profile.settings) {
+          Object.assign(settings, profile.settings);
+        }
+        if (profile.bindings) {
+          customBindings = {
+            CONSOLE: { ...DEFAULT_BINDINGS.CONSOLE, ...(profile.bindings.CONSOLE || {}) },
+            KBM: { ...DEFAULT_BINDINGS.KBM, ...(profile.bindings.KBM || {}) }
+          };
+        }
+      } catch (e) {
+        console.error('Lỗi tải dữ liệu tài khoản:', e);
+      }
+
+      // Đồng bộ toàn bộ giao diện theo dữ liệu vừa tải
+      updateLoadoutUI();
+      setMovementMode(settings.movementMode, false);
+      setInputMode(settings.inputMode, false);
+
+      const rumblePct = Math.round(settings.rumbleIntensity * 100);
+      document.getElementById('rumbleSlider').value = rumblePct;
+      document.getElementById('rumbleValueText').textContent = `${rumblePct}%`;
+
+      const volPct = Math.round(settings.sfxVolume * 100);
+      document.getElementById('volumeSlider').value = volPct;
+      document.getElementById('volumeValueText').textContent = `${volPct}%`;
+
+      const dzPct = Math.round(settings.deadzone * 100);
+      document.getElementById('deadzoneSlider').value = dzPct;
+      document.getElementById('deadzoneValueText').textContent = `${dzPct}%`;
+
+      document.getElementById('screenShakeToggle').checked = Boolean(settings.screenShake);
+    }
 
     function saveRememberedSession(username) {
       const sessionData = {
@@ -1579,6 +1680,7 @@
         }
 
         currentUser = validUser.username;
+        loadUserProfileData(currentUser);
         document.getElementById('currentUserLabel').textContent = currentUser;
         document.getElementById('userBadge').classList.remove('hidden');
         document.getElementById('userBadge').classList.add('flex');
@@ -1772,6 +1874,7 @@
       }
 
       currentUser = matchedUser.username;
+      loadUserProfileData(currentUser);
       const rememberChecked = document.getElementById('rememberLoginCheckbox').checked;
       if (rememberChecked) {
         saveRememberedSession(currentUser);
@@ -2250,6 +2353,9 @@
         const selector = authTab === 'LOGIN' ? '[data-nav="auth-login"]' : '[data-nav="auth-register"]';
         return Array.from(authOverlay.querySelectorAll(selector));
       }
+      if (!leaderboardModal.classList.contains('hidden')) {
+        return Array.from(leaderboardModal.querySelectorAll('[data-nav="leaderboard"]'));
+      }
       if (!loadoutModal.classList.contains('hidden')) {
         return Array.from(loadoutModal.querySelectorAll('[data-nav="loadout"]'));
       }
@@ -2445,6 +2551,13 @@
     }
 
     function handleUIBackButton() {
+      if (!leaderboardModal.classList.contains('hidden')) {
+        sfx.uiTick();
+        leaderboardModal.classList.add('hidden');
+        uiNav.focusIndex = 4;
+        refreshUIFocus();
+        return true;
+      }
       if (!rebindModal.classList.contains('hidden')) {
         if (listeningActionId) {
           listeningActionId = null;
@@ -2487,9 +2600,82 @@
     let isPlayerInArmory = false;
     let wave = 1;
     let score = 0;
+    let waveElapsedTime = 0;
+    let waveKills = 0;
+    const LEADERBOARD_STORAGE_KEY = 'irontread_wave_leaderboard_v1';
+    const leaderboardModal = document.getElementById('leaderboardModal');
     let screenShakeTime = 0;
     let screenShakeMagnitude = 0;
     let lastTime = 0;
+
+    function formatSurvivalTime(totalSeconds) {
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = Math.floor(totalSeconds % 60);
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function getWaveLeaderboard() {
+      try {
+        const raw = localStorage.getItem(LEADERBOARD_STORAGE_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function recordWaveLeaderboardEntry(name, waveReached, survivalTime, kills) {
+      const list = getWaveLeaderboard();
+      list.push({
+        name: name || 'UNKNOWN',
+        wave: Number(waveReached) || 1,
+        time: Math.floor(Number(survivalTime) || 0), // Làm tròn giây để so sánh trùng chính xác
+        kills: Number(kills) || 0,
+        savedAt: Date.now()
+      });
+
+      // Sắp xếp: 1. Số wave giảm dần -> 2. Thời gian giảm dần -> 3. Tiêu diệt giảm dần -> 4. Lưu trước nằm trước
+      list.sort((a, b) => {
+        if (b.wave !== a.wave) return b.wave - a.wave;
+        if (b.time !== a.time) return b.time - a.time;
+        if (b.kills !== a.kills) return b.kills - a.kills;
+        return a.savedAt - b.savedAt;
+      });
+
+      const top10 = list.slice(0, 10);
+      localStorage.setItem(LEADERBOARD_STORAGE_KEY, JSON.stringify(top10));
+    }
+
+    function renderLeaderboardTable() {
+      const tbody = document.getElementById('leaderboardTableBody');
+      if (!tbody) return;
+      const top10 = getWaveLeaderboard();
+
+      if (top10.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-8 text-center text-slate-400 text-xs">
+              Chưa có dữ liệu chiến đấu. Hãy tham gia <b>WAVE MODE</b> để ghi danh!
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = top10.map((item, idx) => {
+        const rankBadge = idx === 0 ? '🥇 #1' : idx === 1 ? '🥈 #2' : idx === 2 ? '🥉 #3' : `#${idx + 1}`;
+        const rowHighlight = (currentUser && item.name.toLowerCase() === currentUser.toLowerCase())
+          ? 'bg-emerald-500/10'
+          : '';
+        return `
+          <tr class="${rowHighlight} hover:bg-slate-800/60 transition">
+            <td class="py-2.5 px-3 text-center font-extrabold text-amber-300">${rankBadge}</td>
+            <td class="py-2.5 px-3 font-bold text-white">${item.name}</td>
+            <td class="py-2.5 px-3 text-center font-extrabold text-emerald-400">WAVE ${item.wave}</td>
+            <td class="py-2.5 px-3 text-center text-sky-300">${formatSurvivalTime(item.time)}</td>
+            <td class="py-2.5 px-3 text-center font-bold text-rose-400">${item.kills}</td>
+          </tr>`;
+      }).join('');
+    }
 
     let player = null;
     let clones = []; // Decoy clones
@@ -3475,6 +3661,9 @@
       addScreenShake(8, 0.2);
       triggerRumble(210, 0.75, 0.85, 3);
       score += e.isHeavy ? 250 : 100;
+      if (!isPracticeMode) {
+        waveKills++;
+      }
       // Chỉ tích điểm khi Overdrive đã hết thời gian hoạt động VÀ hết cooldown (5 địch * 20% = 100%)
       if (player.overdriveTimer <= 0 && player.overdriveCooldown <= 0) {
         player.overdriveCharge = Math.min(100, player.overdriveCharge + 20);
@@ -4533,7 +4722,11 @@
         spawnExplosion(player.x, player.y, '#22c55e', 40);
         gameState = 'GAMEOVER';
         lockedTarget = null;
-        document.getElementById('finalStatsText').textContent = `Lõi xe tăng bị phá hủy ở Wave ${wave} (${score} điểm)!`;
+        if (!isPracticeMode) {
+          recordWaveLeaderboardEntry(currentUser, wave, waveElapsedTime, waveKills);
+        }
+        document.getElementById('finalStatsText').textContent =
+          `Wave ${wave} • Thời gian: ${formatSurvivalTime(waveElapsedTime)} • Tiêu diệt: ${waveKills} (${score} điểm)`;
         gameOverModal.classList.remove('hidden');
         uiNav.focusIndex = 0;
         refreshUIFocus();
@@ -4550,6 +4743,10 @@
 
       readInputs(dt);
       if (gameState !== 'PLAYING' || !player) return;
+
+      if (!isPracticeMode) {
+        waveElapsedTime += dt;
+      }
 
       player.fireCooldown = Math.max(0, player.fireCooldown - dt);
       player.lightningLockoutTimer = Math.max(0, (player.lightningLockoutTimer || 0) - dt);
@@ -7718,6 +7915,8 @@
       isPracticeMode = false;
       wave = 1;
       score = 0;
+      waveElapsedTime = 0;
+      waveKills = 0;
       generateMap();
       player = createPlayer();
       spawnWave(wave);
@@ -7816,8 +8015,12 @@
       uiNav.focusIndex = 3; // Trỏ đúng về nút LOADOUT
       refreshUIFocus();
     };
-    document.getElementById('closeLoadoutBtn').addEventListener('click', closeLoadout);
+    document.getElementById('closeLoadoutBtn').addEventListener('click', () => {
+      saveUserProfileData();
+      closeLoadout();
+    });
     document.getElementById('saveLoadoutBtn').addEventListener('click', () => {
+      saveUserProfileData();
       sfx.uiConfirm();
       closeLoadout();
     });
@@ -7865,10 +8068,32 @@
       uiNav.focusIndex = 0;
       refreshUIFocus();
     };
+    document.getElementById('openLeaderboardBtn').addEventListener('click', () => {
+      sfx.uiConfirm();
+      renderLeaderboardTable();
+      leaderboardModal.classList.remove('hidden');
+      uiNav.focusIndex = 0;
+      refreshUIFocus();
+    });
+    const closeLeaderboard = () => {
+      leaderboardModal.classList.add('hidden');
+      uiNav.focusIndex = 4; // Trỏ đúng về nút BẢNG XẾP HẠNG
+      refreshUIFocus();
+    };
+    document.getElementById('closeLeaderboardBtn').addEventListener('click', () => {
+      sfx.uiTick();
+      closeLeaderboard();
+    });
+    document.getElementById('doneLeaderboardBtn').addEventListener('click', () => {
+      sfx.uiConfirm();
+      closeLeaderboard();
+    });
+
     document.getElementById('openSettingsBtn').addEventListener('click', () => openSettings(false));
     document.getElementById('hudPauseBtn').addEventListener('click', () => openSettings(true));
 
     const closeSettings = () => {
+      saveUserProfileData();
       settingsModal.classList.add('hidden');
       if (gameState === 'PAUSED') {
         gameState = 'PLAYING';
@@ -7876,12 +8101,16 @@
           document.getElementById('practiceArmoryPanel').classList.remove('hidden');
         }
       } else if (gameState === 'MENU') {
-        uiNav.focusIndex = 4; // Trỏ đúng về nút SETTINGS
+        uiNav.focusIndex = 5; // Trỏ đúng về nút SETTINGS
       }
       refreshUIFocus();
     };
     document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
-    document.getElementById('saveSettingsBtn').addEventListener('click', closeSettings);
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      saveUserProfileData();
+      sfx.uiConfirm();
+      closeSettings();
+    });
     document.getElementById('resumeFromSettingsBtn').addEventListener('click', closeSettings);
     document.getElementById('quitToMenuFromPauseBtn').addEventListener('click', () => {
       humvees = [];
